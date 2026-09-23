@@ -1,0 +1,24 @@
+{
+  "schema": 2,
+  "name": "{{PROJECT}}",
+  "slug": "{{SLUG}}",
+  "created": "{{DATE_ISO}}",
+  "studio": "smalltribe",
+  "client": {
+    "name": "",
+    "contacts": [],
+    "signoff": ""
+  },
+  "modules": {{MODULES_JSON}},
+  "stack": { "website": {{STACK_JSON}}, "product": null },
+  "links": { "notion": "", "figma": "", "repo": "", "website": "", "guide": "", "drive": "" },
+  "phases": {
+    "discovery":   { "status": "active", "steps": {}, "gate": null },
+    "immersion":   { "status": "todo", "steps": {}, "gate": null },
+    "exploration": { "status": "todo", "steps": {}, "gate": null },
+    "direction":   { "status": "todo", "steps": {}, "gate": null },
+    "system":      { "status": "todo", "steps": {}, "gate": null },
+    "expression":  { "status": "todo", "steps": {}, "gate": null },
+    "handover":    { "status": "todo", "steps": {}, "gate": null }
+  }
+}

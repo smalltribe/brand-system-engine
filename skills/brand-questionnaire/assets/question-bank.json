@@ -1,0 +1,192 @@
+{
+  "modules": {
+    "core": {
+      "title": "Core brand",
+      "always": true,
+      "sections": [
+        {"id": "vision", "title": "Vision & Mission", "questions": [
+          {"id": "vision", "type": "long", "q": "What is {{PROJECT}}'s vision?", "hint": "The bigger change you want to see in the world, beyond the product.", "key": true},
+          {"id": "mission", "type": "long", "q": "What is {{PROJECT}}'s mission?", "hint": "The core purpose: what you do today, for whom, how."}
+        ]},
+        {"id": "overview", "title": "Project Overview", "questions": [
+          {"id": "offer", "type": "long", "q": "In a few sentences, describe what {{PROJECT}} offers today.", "hint": "Product, core use cases, what makes it different from the generic alternative."},
+          {"id": "objectives", "type": "multi", "q": "What are the key objectives for this project?", "hint": "Pick what applies and rank the most important one in the note.", "options": ["Look more established and trustworthy", "Support enterprise sales", "Support hiring", "Support fundraising", "Launch a new product or market", "Unify a fragmented brand"], "note": true, "key": true},
+          {"id": "feel12", "type": "long", "q": "How do you want to feel about the brand 12 months from now?"}
+        ]},
+        {"id": "audit", "title": "Current Brand Audit", "questions": [
+          {"id": "works", "type": "long", "q": "What works about the current brand and should stay?", "hint": "Name, wordmark parts, colours, tone, anything with existing equity."},
+          {"id": "fails", "type": "long", "q": "What doesn't work and should change?", "hint": "Logo, colours, imagery, tone, website feel. As concrete as possible.", "key": true},
+          {"id": "preserve", "type": "long", "q": "Are there assets we must preserve?", "hint": "Wordmark, colour equity, illustrations, photography, domains."}
+        ]},
+        {"id": "audience", "title": "Target Audience", "questions": [
+          {"id": "buyers", "type": "long", "q": "Who are your primary buyers and users?", "hint": "Roles, company size, industries. Split by segment where they differ.", "key": true},
+          {"id": "pains", "type": "long", "q": "What are their top 3 pains that {{PROJECT}} solves?"},
+          {"id": "triggers", "type": "long", "q": "What triggers them to start looking for a solution like yours?"},
+          {"id": "objections", "type": "long", "q": "What objections do they raise most often?", "hint": "Especially anything about trust, data, technology, or \"we've always done it this way\"."},
+          {"id": "secondary", "type": "long", "q": "Secondary or emerging audiences to keep in mind?", "hint": "Investors, talent, partners, associations."}
+        ]},
+        {"id": "journey", "title": "Buyer Journey & Sales Funnel", "questions": [
+          {"id": "leads", "type": "long", "q": "Where do leads typically come from today?", "hint": "Inbound search, LinkedIn, referrals, trade fairs, outbound, partners."},
+          {"id": "aftercta", "type": "long", "q": "What happens after someone contacts you?", "hint": "Who picks it up, tools involved, rough funnel stages."}
+        ]},
+        {"id": "personality", "title": "Brand Personality", "questions": [
+          {"id": "adjectives", "type": "text", "q": "Which 3–5 adjectives best describe the brand you want?", "hint": "Avoid generic fillers like \"innovative\".", "key": true},
+          {"id": "emotions", "type": "long", "q": "What should people feel when they land on the site or use the product?"},
+          {"id": "person", "type": "long", "q": "If {{PROJECT}} were a person, how would they walk into a room?"},
+          {"id": "s_warm", "type": "slider", "q": "Warm ↔ Cool", "left": "Warm, human", "right": "Cool, technical"},
+          {"id": "s_energy", "type": "slider", "q": "Calm ↔ Energetic", "left": "Calm, still", "right": "Energetic, fast"},
+          {"id": "s_density", "type": "slider", "q": "Minimal ↔ Rich", "left": "Minimal, sparse", "right": "Rich, layered"},
+          {"id": "s_age", "type": "slider", "q": "Classic ↔ Modern", "left": "Classic, timeless", "right": "Modern, current"},
+          {"id": "s_tone", "type": "slider", "q": "Serious ↔ Playful", "left": "Serious", "right": "Playful"},
+          {"id": "s_volume", "type": "slider", "q": "Understated ↔ Bold", "left": "Understated", "right": "Bold, loud"}
+        ]},
+        {"id": "visual", "title": "Visual Identity", "questions": [
+          {"id": "visualprefs", "type": "long", "q": "Initial thoughts or preferences for the visual identity?", "hint": "Minimal, editorial, technical, industrial, warm, bold, high-contrast …", "key": true},
+          {"id": "colours", "type": "long", "q": "Colours or imagery that come to mind, and any to explicitly avoid?"},
+          {"id": "type", "type": "long", "q": "Preferred fonts, type styles, or aesthetic references?"},
+          {"id": "admired", "type": "links", "q": "Brands or websites you admire, and why.", "hint": "Any industry. One line per link on what you like about it.", "key": true},
+          {"id": "disliked", "type": "links", "q": "Brands or websites you dislike, and why."},
+          {"id": "moodimages", "type": "images", "q": "Drop images that feel right.", "hint": "Screenshots, photos, anything. Name or caption helps."},
+          {"id": "photo", "type": "long", "q": "Photography direction: what should people, products, and environments look like?", "hint": "Real customers, workplaces, studio, stock. Plus anything to avoid."}
+        ]},
+        {"id": "competition", "title": "Competitive Landscape", "questions": [
+          {"id": "competitors", "type": "long", "q": "Top 3–5 competitors or reference players in your space?"},
+          {"id": "compbrand", "type": "long", "q": "What do you find appealing or unappealing about their branding and websites?"},
+          {"id": "differ", "type": "long", "q": "Where do you want to clearly not look like the rest of the category?", "key": true}
+        ]},
+        {"id": "voice", "title": "Brand Voice & Messaging", "questions": [
+          {"id": "tone", "type": "long", "q": "How would you describe the brand's tone of voice?", "hint": "Pick 2–3 and note what to avoid, e.g. hype, slang, anglicisms."},
+          {"id": "messages", "type": "long", "q": "Key messages, taglines, or phrases you want tied to the brand?"},
+          {"id": "offlimits", "type": "long", "q": "Words or phrases that are off-limits?"},
+          {"id": "languages", "type": "long", "q": "Which languages, and which one leads?", "hint": "Relevant for tone, wording, and the website.", "key": true}
+        ]},
+        {"id": "proof", "title": "Trust Signals & Proof", "questions": [
+          {"id": "logos", "type": "long", "q": "Which customer logos can we use publicly?"},
+          {"id": "quotes", "type": "long", "q": "Testimonials or quotes we can attribute by name?"},
+          {"id": "metrics", "type": "long", "q": "Case studies, metrics, or results you're proud of and can share publicly?", "key": true},
+          {"id": "press", "type": "long", "q": "Press, awards, certifications, or partnerships worth featuring?"}
+        ]},
+        {"id": "success", "title": "Success Metrics", "questions": [
+          {"id": "kpis", "type": "long", "q": "How will you judge if the project is successful in 3 and 6 months?", "hint": "Baselines if you have them."},
+          {"id": "better", "type": "long", "q": "What does the new brand need to make measurably better?", "hint": "Sales cycle, objection handling, perception, pricing power, recruiting."}
+        ]},
+        {"id": "content", "title": "Content & Assets", "questions": [
+          {"id": "copyowner", "type": "long", "q": "Who provides the copy, and who approves it?", "hint": "Names and rough timing."},
+          {"id": "visuals", "type": "long", "q": "Do you already have the required visuals?", "hint": "Logo files, product screenshots, photography, illustrations, icons."},
+          {"id": "ongoing", "type": "long", "q": "What content needs ongoing updates after launch?"}
+        ]},
+        {"id": "stakeholders", "title": "Stakeholders & Decision Making", "questions": [
+          {"id": "poc", "type": "text", "q": "Who is our single point of contact for consolidated feedback?", "key": true},
+          {"id": "signoff", "type": "long", "q": "Who has final sign-off on brand direction? On the website?"},
+          {"id": "others", "type": "long", "q": "Other stakeholders we should loop in early?"},
+          {"id": "cadence", "type": "choice", "q": "Preferred feedback cadence?", "options": ["Weekly call", "Async via Slack and design comments", "Both"], "note": true}
+        ]},
+        {"id": "else", "title": "Anything Else", "questions": [
+          {"id": "unasked", "type": "long", "q": "Anything we haven't asked that we should know to do this well?"},
+          {"id": "material", "type": "links", "q": "Existing internal briefing or reference collection: link it here."}
+        ]}
+      ]
+    },
+    "technology": {
+      "title": "Technology positioning",
+      "hint": "For products where AI or a technology is part of the story.",
+      "sections": [
+        {"id": "tech", "title": "Technology Positioning", "questions": [
+          {"id": "techprominence", "type": "long", "q": "How prominently should the technology (e.g. AI) sit in the story?", "hint": "Front and centre, supporting role, barely mentioned. Think of your audience.", "key": true},
+          {"id": "techdiff", "type": "long", "q": "Which capabilities are your real differentiators?", "hint": "Not roadmap: what ships and works well today."},
+          {"id": "techresponsible", "type": "long", "q": "How do you want to talk about the technology responsibly?", "hint": "Data handling, privacy, human-in-the-loop, hosting region, compliance."}
+        ]}
+      ]
+    },
+    "product": {
+      "title": "Product ↔ Brand cohesion",
+      "hint": "For software products with a visible UI.",
+      "sections": [
+        {"id": "product", "title": "Product ↔ Brand Cohesion", "questions": [
+          {"id": "cohesion", "type": "long", "q": "How closely should the website and the product UI feel like one design world?", "hint": "Same system end-to-end vs. website as marketing layer.", "key": true},
+          {"id": "surfaces", "type": "long", "q": "Which product surfaces are most visible to prospects and should be shown on the website?", "hint": "List the key screens; add screenshots below."},
+          {"id": "productshots", "type": "images", "q": "Product screenshots."},
+          {"id": "productowner", "type": "text", "q": "Who owns the product UI on your side?"}
+        ]}
+      ]
+    },
+    "website": {
+      "title": "Website",
+      "sections": [
+        {"id": "webgoals", "title": "Website — Goals & Structure", "questions": [
+          {"id": "webgoal", "type": "long", "q": "What is the primary goal of the website?", "key": true},
+          {"id": "cta", "type": "text", "q": "The single most important call to action?", "key": true},
+          {"id": "sitemap", "type": "long", "q": "Proposed sitemap: anything to add, merge, or drop?", "hint": "{{SITEMAP}}"},
+          {"id": "pagejobs", "type": "long", "q": "Per page: what is the one job each page has to do?"},
+          {"id": "musthave", "type": "long", "q": "Must-have sections or content blocks?", "hint": "Testimonials, logos, comparison, feature deep-dives, product tour, video, numbers."},
+          {"id": "webrefs", "type": "links", "q": "Websites we should follow or explicitly diverge from.", "hint": "Say which is which."}
+        ]},
+        {"id": "design", "title": "Design Direction", "questions": [
+          {"id": "firstglance", "type": "long", "q": "What should the website feel like at first glance?", "hint": "Premium, technical, calm, bold, editorial, minimal."},
+          {"id": "a11y", "type": "long", "q": "Accessibility requirements?", "hint": "Target level, contrast, keyboard navigation, reduced motion. Legal requirements in your market."}
+        ]},
+        {"id": "build", "title": "Build & Technical Setup", "questions": [
+          {"id": "platform", "type": "long", "q": "Website platform: who owns the project and can grant access?", "hint": "Workspace, plan, existing components to keep."},
+          {"id": "dns", "type": "text", "q": "Hosting and domain: who controls DNS?"},
+          {"id": "locales", "type": "text", "q": "Multiple languages? Which locales now, which later?"},
+          {"id": "integrations", "type": "long", "q": "Integrations to plan for?", "hint": "CRM, scheduling, chat, analytics, ad pixels, cookie banner."},
+          {"id": "forms", "type": "long", "q": "Forms: what fields, where do submissions go, spam protection?"},
+          {"id": "tracking", "type": "long", "q": "Tracking and privacy requirements?", "hint": "Events, conversion goals, consent, GDPR specifics."},
+          {"id": "embeds", "type": "long", "q": "Any custom code or third-party embeds?"}
+        ]},
+        {"id": "compliance", "title": "Compliance & Security Signals", "questions": [
+          {"id": "signals", "type": "long", "q": "Which compliance or security signals should the site surface?", "hint": "GDPR, ISO, SOC 2, DPA, hosting region."},
+          {"id": "legal", "type": "long", "q": "Legal pages ready on your side?", "hint": "Imprint, privacy policy, terms. Links if they exist."}
+        ]},
+        {"id": "seo", "title": "SEO & Performance", "questions": [
+          {"id": "keywords", "type": "long", "q": "What search terms should the site rank for?", "hint": "Top keywords and priority pages, per language."},
+          {"id": "seoequity", "type": "long", "q": "Existing SEO equity we need to preserve?", "hint": "URLs, redirects, legacy content, backlinks."}
+        ]}
+      ]
+    },
+    "video": {
+      "title": "Hero video",
+      "sections": [
+        {"id": "video", "title": "Hero Video", "questions": [
+          {"id": "video3s", "type": "long", "q": "What should the hero video communicate in the first 3 seconds?", "key": true},
+          {"id": "videomood", "type": "long", "q": "Mood and pacing you have in mind?", "hint": "Ambient and calm vs. energetic. References welcome."},
+          {"id": "videoscenes", "type": "long", "q": "Scenes that must appear, or must not?"},
+          {"id": "footage", "type": "choice", "q": "Do you have own footage or image material we can use?", "options": ["Yes", "No", "Some"], "note": true},
+          {"id": "sound", "type": "choice", "q": "Silent loop, or is sound relevant?", "options": ["Silent, looping", "Sound / voiceover version needed too"]}
+        ]}
+      ]
+    },
+    "presentation": {
+      "title": "Presentation templates",
+      "sections": [
+        {"id": "deck", "title": "Presentation Templates", "questions": [
+          {"id": "deckuse", "type": "long", "q": "What will the templates mainly be used for?", "hint": "Sales deck, investor deck, internal, conference talks."},
+          {"id": "slidetypes", "type": "long", "q": "Which slide types do you need most?", "hint": "Title, agenda, text, image, screenshot, chart, quote, comparison, pricing, team, closing."},
+          {"id": "decktool", "type": "long", "q": "Who will work with the file afterwards, and in which tool?", "key": true},
+          {"id": "deckexisting", "type": "links", "q": "Existing deck we should look at for structure?"}
+        ]}
+      ]
+    },
+    "print": {
+      "title": "Print & roll-up",
+      "sections": [
+        {"id": "print", "title": "Print", "questions": [
+          {"id": "printuse", "type": "long", "q": "Where will the print pieces be used, and what is the first occasion?"},
+          {"id": "printspecs", "type": "long", "q": "Format, size, and print specs from your printer?", "hint": "Dimensions, bleed, colour profile, file format, printer contact."},
+          {"id": "printmessage", "type": "long", "q": "What message should it carry?"},
+          {"id": "printdeadline", "type": "text", "q": "Fixed deadline?", "key": true}
+        ]}
+      ]
+    },
+    "social": {
+      "title": "Social assets",
+      "sections": [
+        {"id": "social", "title": "LinkedIn & Social Assets", "questions": [
+          {"id": "socialuse", "type": "long", "q": "How do you use LinkedIn (or other channels) today, and who posts?"},
+          {"id": "headers", "type": "text", "q": "Which profiles need headers?", "hint": "Company page plus how many employee profiles."},
+          {"id": "profilephotos", "type": "choice", "q": "Existing profile photography, or new photography planned?", "options": ["Existing", "New planned", "Both"]}
+        ]}
+      ]
+    }
+  }
+}

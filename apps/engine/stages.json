@@ -1,0 +1,373 @@
+{
+  "schema": 2,
+  "phases": [
+    {
+      "id": "discovery",
+      "title": "Discovery",
+      "summary": "Discovery call, intake, briefing, proposal, questionnaire.",
+      "gate": "Proposal signed, questionnaire returned",
+      "steps": [
+        {
+          "id": "intake",
+          "title": "Discovery call",
+          "summary": "Turn the discovery call and your own notes into the normalised project briefing, then read and approve it.",
+          "inputs": [
+            {
+              "id": "notion_url",
+              "label": "Notion URL",
+              "type": "url",
+              "hint": "Link to the call notes in Notion",
+              "required": false
+            },
+            {
+              "id": "transcript",
+              "label": "Transcript",
+              "type": "textarea",
+              "hint": "or paste the transcript / notes",
+              "required": false
+            },
+            {
+              "id": "comments",
+              "label": "Comments",
+              "type": "textarea",
+              "hint": "your comments, additions, questions",
+              "required": false
+            }
+          ],
+          "actions": [
+            {
+              "id": "build-briefing",
+              "label": "Build briefing",
+              "timeoutMin": 30,
+              "writeInputs": {
+                "transcript": "01-discovery/call/discovery-call.md",
+                "comments": "01-discovery/call/comments.md"
+              },
+              "prompt": "Load the `intake` skill and follow it for the project \"{{project.name}}\" (slug: {{project.slug}}).\n\nSources for this run:\n- Notion page: {{notion_url}} — when a URL is given, fetch that page with the Notion tools and treat it as a source. When it says \"(not provided)\", skip it.\n- `01-discovery/call/discovery-call.md` — the discovery call transcript or notes, saved into the project before this run when they were pasted in.\n- `01-discovery/call/comments.md` — the studio's own comments, additions and questions, saved before this run when they were pasted in.\nUse every one of these that exists; ignore the ones that do not. If none of them exist, say so in `TODO.md` and stop.\n\nWrite these files:\n- `01-discovery/briefing.md` — the normalised briefing, using the headings already present in that template file. Quote the client verbatim in the client's own words section.\n- `01-discovery/call/summary.md` — a short summary of the call in the studio's words.\n- `TODO.md` — mirror every open question from the briefing into it.\n\nIn `project.json`, leave `phases` alone: the engine sets the step status when this run ends. Do not ask questions; where information is missing, write an open point in `TODO.md`. Work only inside this project folder: read the skill's own reference files as needed, but create and change files only here."
+            }
+          ],
+          "output": "01-discovery/briefing.md",
+          "needs": [],
+          "doneBy": "approve"
+        },
+        {
+          "id": "proposal",
+          "title": "Proposal",
+          "summary": "Write the proposal for the modules the project covers, from the approved briefing.",
+          "inputs": [
+            {
+              "id": "modules",
+              "label": "Modules",
+              "type": "multiselect",
+              "hint": "What the proposal covers",
+              "options": [
+                "technology",
+                "product",
+                "website",
+                "video",
+                "presentation",
+                "print",
+                "social"
+              ],
+              "required": true
+            },
+            {
+              "id": "notes",
+              "label": "Notes",
+              "type": "textarea",
+              "hint": "budget frame, timeline, anything the proposal must say",
+              "required": false
+            }
+          ],
+          "actions": [
+            {
+              "id": "write-proposal",
+              "label": "Write proposal",
+              "timeoutMin": 30,
+              "prompt": "Load the `proposal` skill and follow it for the project \"{{project.name}}\" (slug: {{project.slug}}).\n\nInputs for this run:\n- Modules in scope: {{modules}}\n- Notes from the studio: {{notes}}\n- `01-discovery/briefing.md` is the source of truth for client, audience, goals and scope — read it first. Read `01-discovery/call/` as well when it has anything the briefing does not.\n\nWrite these files:\n- `01-discovery/proposal.md` — the proposal, built on the proposal template that ships with the `proposal` skill (look for it under `{{skillsDir}}/proposal/assets/`), covering exactly the modules listed above and nothing else.\n- `TODO.md` — record the chosen modules and every assumption the proposal makes under Decisions made.\n\nIn `project.json`, leave `phases` alone: the engine sets the step status when this run ends. Do not ask questions; where information is missing, write an open point in `TODO.md` and mark the spot in the proposal instead of inventing numbers, dates or scope. Work only inside this project folder: read the skill's own reference files as needed, but create and change files only here."
+            }
+          ],
+          "output": "01-discovery/proposal.md",
+          "needs": [
+            "01-discovery/briefing.md"
+          ],
+          "doneBy": "approve"
+        },
+        {
+          "id": "questionnaire",
+          "title": "Questionnaire",
+          "summary": "Build the client questionnaire as one HTML file, then ingest the answers that come back.",
+          "inputs": [
+            {
+              "id": "modules",
+              "label": "Modules",
+              "type": "multiselect",
+              "hint": "Defaults to the modules from the proposal; core is always included",
+              "options": [
+                "technology",
+                "product",
+                "website",
+                "video",
+                "presentation",
+                "print",
+                "social"
+              ],
+              "required": true
+            },
+            {
+              "id": "salutation",
+              "label": "Salutation",
+              "type": "text",
+              "hint": "e.g. \"Hi Alex, Sam & Robin\"",
+              "required": false
+            },
+            {
+              "id": "return_by",
+              "label": "Return by",
+              "type": "text",
+              "hint": "e.g. \"within ~2 days\"",
+              "required": false
+            },
+            {
+              "id": "contact",
+              "label": "Contact channel",
+              "type": "text",
+              "hint": "e.g. \"our shared Slack\"",
+              "required": false
+            },
+            {
+              "id": "answers",
+              "label": "Answers file",
+              "type": "file",
+              "hint": "the .json the client sends back",
+              "accept": ".json",
+              "savePath": "01-discovery/questionnaire/{{project.slug}}-answers.json",
+              "required": false,
+              "path": "01-discovery/questionnaire/{{project.slug}}-answers.json"
+            }
+          ],
+          "actions": [
+            {
+              "id": "build",
+              "label": "Build questionnaire",
+              "timeoutMin": 30,
+              "output": "01-discovery/questionnaire/{{project.slug}}-questionnaire.html",
+              "prompt": "Load the `brand-questionnaire` skill and follow Steps 1 to 4 for the project \"{{project.name}}\" (slug: {{project.slug}}). The Step 2 answers are given below, so do not ask them again.\n\nInputs for this run:\n- Modules: {{modules}} (the core module is always included)\n- Delivery: HTML file only\n- Salutation: {{salutation}}\n- Return by: {{return_by}}\n- Contact channel: {{contact}}\n\nStep 1: read `01-discovery/briefing.md`, `01-discovery/proposal.md` and `02-immersion/sources.md` for everything the calls already answered — those become pre-fills, never questions asked cold.\n\nThen:\n1. `python3 {{skillsDir}}/brand-questionnaire/scripts/build-questionnaire.py init --project \"{{project.name}}\" --modules <core plus the modules above, comma separated> --salutation \"{{salutation}}\" --return-by \"{{return_by}}\" --contact \"{{contact}}\" > 01-discovery/questionnaire/spec.json` — leave out any flag whose value above says \"(not provided)\".\n2. Customise `01-discovery/questionnaire/spec.json` by hand exactly as Step 3 of the skill describes: pre-fill what the briefing answers, fill every placeholder, re-word hints with this client's specifics, add the project-specific questions, drop what is settled. Keep the client under 1 to 1.5 hours.\n3. `python3 {{skillsDir}}/brand-questionnaire/scripts/build-questionnaire.py build 01-discovery/questionnaire/spec.json --out 01-discovery/questionnaire/{{project.slug}}-questionnaire.html`\n\nWrite these files: `01-discovery/questionnaire/spec.json`, `01-discovery/questionnaire/{{project.slug}}-questionnaire.html`, and a line in `TODO.md` under Decisions made with the date, the format and the return-by date. Do not open a browser and do not send anything; the studio sends the file.\n\nIn `project.json`, leave `phases` alone: the engine sets the step status when this run ends. Do not ask questions; where information is missing, write an open point in `TODO.md`. Work only inside this project folder: run the skill's scripts from their absolute paths above and write only here."
+            },
+            {
+              "id": "ingest",
+              "label": "Ingest answers",
+              "timeoutMin": 30,
+              "prompt": "Load the `brand-questionnaire` skill and follow Step 5 (ingest) for the project \"{{project.name}}\" (slug: {{project.slug}}).\n\nInput for this run: the answers file the client returned, saved at `01-discovery/questionnaire/{{project.slug}}-answers.json`, against the spec at `01-discovery/questionnaire/spec.json`. If the answers file is not there, list what is in `01-discovery/questionnaire/` and use the answers file you find; if there is none, write that as an open point in `TODO.md` and stop.\n\n1. `python3 {{skillsDir}}/brand-questionnaire/scripts/ingest-answers.py 01-discovery/questionnaire/{{project.slug}}-answers.json --spec 01-discovery/questionnaire/spec.json --project-dir .`\n2. Then do the follow-up of Step 5 by hand.\n\nWrite these files:\n- `01-discovery/questionnaire.md` — the script writes it (if it wrote the distilled answers anywhere else, move them here); add the summary block above the answers following the skill's summary format reference.\n- `01-discovery/briefing.md` — update what changed or was confirmed, with the client quoted verbatim in their own words.\n- `02-immersion/references/references.md` — references and anti-references with the client's reasons.\n- `TODO.md` — unanswered key questions and the questions for the alignment call.\n- `02-immersion/sources.md` — log the ingest in the extraction log.\n\nIn `project.json`, leave `phases` alone: the engine sets the step status when this run ends. Do not ask questions; where information is missing, write an open point in `TODO.md`. Work only inside this project folder: run the skill's scripts from their absolute paths above and write only here."
+            }
+          ],
+          "output": "01-discovery/questionnaire.md",
+          "needs": [
+            "01-discovery/briefing.md"
+          ],
+          "doneBy": "approve"
+        }
+      ]
+    },
+    {
+      "id": "immersion",
+      "title": "Immersion",
+      "summary": "Research, audit and references, distilled into the strategic foundation.",
+      "gate": "Foundation agreed",
+      "steps": [
+        {
+          "id": "references",
+          "title": "Sources & references",
+          "summary": "Log every source, harvest the current site's content, pull the brand file and distill the references.",
+          "inputs": [
+            {
+              "id": "figma_url",
+              "label": "Figma / brand book",
+              "type": "url",
+              "hint": "Brand file, and the frame that holds the final direction",
+              "required": false
+            },
+            {
+              "id": "website_url",
+              "label": "Current website",
+              "type": "url",
+              "hint": "Content and assets only",
+              "required": false
+            },
+            {
+              "id": "reference_urls",
+              "label": "Reference URLs",
+              "type": "textarea",
+              "hint": "one per line; anti-references marked with a leading \"not:\"",
+              "required": false
+            },
+            {
+              "id": "framer_url",
+              "label": "Framer project",
+              "type": "url",
+              "hint": "only when the website stack is Framer: existing project URL, or \"new\"",
+              "required": false
+            }
+          ],
+          "actions": [
+            {
+              "id": "extract",
+              "label": "Extract",
+              "timeoutMin": 60,
+              "prompt": "Load the `new-brand-project` skill and follow Steps 2 and 3 only for the project \"{{project.name}}\" (slug: {{project.slug}}). Step 1 (the scaffold) has already run and the Step 2 answers are given below — do not ask them again, and do not scaffold anything. The project uses the folder spec v2 (phase folders `01-discovery/` … `07-handover/`); write to the paths below even where the skill still names older ones.\n\nInputs for this run:\n- Briefing: already written; read `01-discovery/briefing.md` and `01-discovery/questionnaire.md` when it exists. Do not rebuild the briefing.\n- Content source (current website, content and assets only): {{website_url}}\n- Brand source (Figma brand file or brand book): {{figma_url}}\n- Style references, one per line:\n{{reference_urls}}\n- Framer project: {{framer_url}}\nAlso use anything already dropped into `02-immersion/references/images/`. Skip any source that says \"(not provided)\" and note it as an open point.\n\nWrite these files:\n- `02-immersion/sources.md` — sections A (content source), B (brand source), C (style references), plus the extraction log. Record the Framer project there when one is given.\n- `06-expression/website/content/sitemap.md` and one `02-immersion/audit/content/<page>.md` per page, following the skill's content-harvest reference (Step 3a).\n- `05-system/exports/` — colour, type and motif data pulled from the brand file, following the skill's extract reference (Step 3b).\n- `02-immersion/references/distill.md` — one card per reference plus the synthesis, following the skill's style-distill reference (Step 3c); add the URLs to `02-immersion/references/references.md`.\n- `DESIGN.md` — the first draft of the design system (intent and rules, referring to token names). Make the judgement calls yourself from the briefing, the brand file and the distillation; precedence is brand file for colour, type and motifs, references for attitude, rhythm and motion, the old website for content only. Do not invent brand rules: leave the `_[…]` placeholder in place and add an open point instead.\n- `05-system/tokens/tokens.json` — the values behind `DESIGN.md` as W3C DTCG JSON (colour, type, space, radius, motion). Values live only here.\n- `TODO.md` — every judgement call you had to make and every source that was missing.\n\nStop after Step 3. Do not touch Framer or any other website stack in this run.\n\nIn `project.json`, leave `phases` alone: the engine sets the step status when this run ends. Do not ask questions; where information is missing, write an open point in `TODO.md`. Work only inside this project folder: read the skill's own reference files as needed, but create and change files only here."
+            }
+          ],
+          "output": "02-immersion/references/distill.md",
+          "files": [
+            "02-immersion/sources.md",
+            "02-immersion/references/references.md"
+          ],
+          "needs": [
+            "01-discovery/briefing.md"
+          ],
+          "doneBy": "approve"
+        },
+        {
+          "id": "foundation",
+          "title": "Foundation",
+          "summary": "Positioning, brand core, values and voice: the document the Immersion gate reviews.",
+          "inputs": [],
+          "actions": [],
+          "output": "02-immersion/foundation.md",
+          "needs": [],
+          "doneBy": "approve"
+        }
+      ]
+    },
+    {
+      "id": "exploration",
+      "title": "Exploration",
+      "summary": "Moodboards, territories, sketches and generator experiments. Deliberately wide.",
+      "gate": "Narrowed to 2–3 territories",
+      "steps": [
+        {
+          "id": "territories",
+          "title": "Territories",
+          "summary": "The two or three territories carried forward, each with its reasoning.",
+          "inputs": [],
+          "actions": [],
+          "output": "03-exploration/territories.md",
+          "needs": [],
+          "doneBy": "approve"
+        }
+      ]
+    },
+    {
+      "id": "direction",
+      "title": "Direction",
+      "summary": "Real brand directions, worked out and presented.",
+      "gate": "One direction chosen",
+      "steps": [
+        {
+          "id": "directions",
+          "title": "Directions",
+          "summary": "Each direction on one page, linked to its folder, and the choice.",
+          "inputs": [],
+          "actions": [],
+          "output": "04-direction/directions.md",
+          "needs": [],
+          "doneBy": "approve"
+        }
+      ]
+    },
+    {
+      "id": "system",
+      "title": "System",
+      "summary": "The chosen direction built into a complete system: logo, colour, type, motifs, tokens, DESIGN.md.",
+      "gate": "System approved",
+      "steps": [
+        {
+          "id": "design",
+          "title": "Design system",
+          "summary": "Read DESIGN.md and the tokens, settle the open decisions, and approve them before the build starts.",
+          "inputs": [],
+          "actions": [],
+          "output": "DESIGN.md",
+          "files": [
+            "05-system/tokens/tokens.json"
+          ],
+          "needs": [
+            "DESIGN.md"
+          ],
+          "doneBy": "approve"
+        }
+      ]
+    },
+    {
+      "id": "expression",
+      "title": "Expression",
+      "summary": "The system applied: website on the chosen stack, product and other touchpoints when in scope.",
+      "gate": "Launch",
+      "steps": [
+        {
+          "id": "website",
+          "title": "Website build",
+          "summary": "The website on the stack from project.json. build.md records the stack, the decisions and where the build lives.",
+          "inputs": [],
+          "actions": [
+            {
+              "id": "bootstrap",
+              "label": "Bootstrap Framer",
+              "timeoutMin": 60,
+              "when": {
+                "stack.website": "framer"
+              },
+              "output": "06-expression/website/build.md",
+              "prompt": "Load the `new-brand-project` skill and follow Step 4 (Framer bootstrap) only, for the project \"{{project.name}}\" (slug: {{project.slug}}). Steps 1 to 3 have already run. The project uses the folder spec v2; the Framer adapter lives in `06-expression/website/framer/`. Write to the paths below even where the skill still names older ones.\n\nInputs for this run:\n- The Framer project URL is recorded in `06-expression/website/build.md` § Stack (older projects: `02-immersion/sources.md`). Read it from there. If it says \"new\" or is empty, create the project with `npx @framer/agent@latest project new` and say in the console that this needs approval in the browser tab it opens.\n- `DESIGN.md` is the source of truth for intent and rules; `05-system/tokens/tokens.json` holds the colour, type, space and motion values.\n- Read `06-expression/website/framer/guides/framer-bootstrap.md` and `06-expression/website/framer/guides/framer-gotchas.md` before the first `applyChanges`.\n\nRun `npx @framer/agent@latest setup` first, then load the `framer` skill. Keep the order in framer-bootstrap.md — it is load-bearing: breakpoints and pages, colour tokens, text presets, layout template, Primary Button, upload the core components from `06-expression/website/framer/components/`, the brand's own motif components, the Pattern Lab page, site metadata, first real section.\n\nWrite these files:\n- `06-expression/website/build.md` — § Stack (Framer, project URL, session), § Framer (every node, component and CMS field id as it comes back), the decisions taken, and § Status.\n- `TODO.md` — build status and anything still open.\n\nIn `project.json`, leave `phases` alone: the engine sets the step status when this run ends. Do not ask questions; where a design decision is missing, take the most conservative reading of `DESIGN.md`, note the choice in `TODO.md` and carry on. Work only inside this project folder: read the skill's own reference files as needed, but create and change files only here."
+            }
+          ],
+          "output": "06-expression/website/build.md",
+          "files": [
+            "06-expression/website/launch.md"
+          ],
+          "needs": [
+            "DESIGN.md"
+          ],
+          "doneBy": "approve"
+        }
+      ]
+    },
+    {
+      "id": "handover",
+      "title": "Handover",
+      "summary": "Digital guideline, client brand kit, agent-ready design.md.",
+      "gate": "Delivered",
+      "steps": [
+        {
+          "id": "handover",
+          "title": "Handover",
+          "summary": "What was delivered, when, to whom, with links.",
+          "inputs": [],
+          "actions": [],
+          "output": "07-handover/handover.md",
+          "needs": [],
+          "doneBy": "approve"
+        }
+      ]
+    },
+    {
+      "id": "protocol",
+      "title": "Protocol",
+      "pseudo": true,
+      "summary": "The layer across all phases: the decision register and one log file per touchpoint.",
+      "steps": [
+        {
+          "id": "decisions",
+          "title": "Decisions & log",
+          "summary": "The decision register, and the log entries in protocol/log/.",
+          "inputs": [],
+          "actions": [],
+          "output": "protocol/decisions.md",
+          "list": "protocol/log",
+          "needs": [],
+          "doneBy": "none"
+        }
+      ]
+    }
+  ]
+}

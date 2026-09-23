@@ -1,0 +1,16 @@
+{
+  "name": "brand-system-engine",
+  "version": "0.1.0",
+  "private": true,
+  "description": "smalltribe's brand-to-website process as a local browser app: project folders as the database, Claude Code skills as the engine.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "brand-engine": "apps/engine/engine.mjs"
+  },
+  "scripts": {
+    "engine": "node apps/engine/engine.mjs"
+  }
+}

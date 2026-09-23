@@ -1,0 +1,16 @@
+.DS_Store
+node_modules/
+*.zip
+
+# Local app state: run logs, and .engine/manual.json, which holds the Manual editToken
+# for republishing the guide. A token in git would let anyone with the repo overwrite the guide.
+.engine/
+
+# Heavy media stays on the shared drive; keep the link in 02-immersion/sources.md.
+05-system/assets/video/*
+!05-system/assets/video/.keep
+05-system/assets/photos/*
+!05-system/assets/photos/.keep
+02-immersion/audit/content/screens/
+02-immersion/references/captures/*
+!02-immersion/references/captures/.keep
