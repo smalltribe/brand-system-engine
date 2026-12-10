@@ -46,7 +46,6 @@ install_adapter() {
       cp "$SKILL_DIR/assets/components/core/README.md" "$WEB/framer/components/README.md"
       cp "$SKILL_DIR/assets/components/examples/README.md" "$WEB/framer/components/examples/README.md"
       cp "$SKILL_DIR/references/framer-bootstrap.md" "$WEB/framer/guides/"
-      cp "$SKILL_DIR/references/framer-gotchas.md" "$WEB/framer/guides/"
       cp "$SKILL_DIR/references/taste-layer.md" "$WEB/framer/guides/"
       echo "Installed the Framer adapter in $WEB/framer/ (components, guides).";;
     nextjs|webflow|custom)

@@ -2,7 +2,7 @@
 
 Only for projects whose `project.json` → `stack.website` is `framer`.
 
-Precondition: `npx @framer/agent@latest setup` done, `framer` skill loaded, session created with `session new "<project url>"`, session id reused for everything. Read `framer-gotchas.md` first. Record every canonical id in `06-expression/website/build.md` § Framer as you go (`renamedIds` in each `applyChanges` result).
+Precondition: `npx @framer/agent@latest setup` done, `framer` skill loaded, session created with `session new "<project url>"`, session id reused for everything. Record every canonical id in `06-expression/website/build.md` § Framer as you go (`renamedIds` in each `applyChanges` result).
 
 Values come from `05-system/tokens/tokens.json`, names and rules from `DESIGN.md`. Every Color Style and Text Style carries the token's name; never type a value that is not in `tokens.json`.
 

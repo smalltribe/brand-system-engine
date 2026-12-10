@@ -95,7 +95,7 @@ skills/
     SKILL.md                 the workflow (scaffold → sources → extract → Framer → verify → hand over)
     scripts/                 scaffold.sh (v2 tree; --stack, --adapter-only), hatch-extract.py
     references/              extract.md, content-harvest.md, style-distill.md,
-                             framer-bootstrap.md, framer-gotchas.md, taste-layer.md
+                             framer-bootstrap.md, taste-layer.md
     assets/templates/        project.json (schema 2), CLAUDE.md, DESIGN.md, TODO.md, gitignore, one stub per
                              canonical file (briefing, foundation, territories, directions, build, launch,
                              handover, decisions), sources.md, references.md, sitemap.md, log-README.md
@@ -113,6 +113,6 @@ skills/
 - **New skill:** add `skills/<name>/SKILL.md` (frontmatter `name` + `description`), keep reference files under `references/` and reference them with backtick paths.
 - **New core component:** drop the `.tsx` into `assets/components/core/`, add a row to its README. Core means brand-neutral behaviour only.
 - **New motif example:** `assets/components/examples/<brand>/` with a README line on what it teaches.
-- **Lessons from a live project:** update `references/framer-gotchas.md` and `taste-layer.md`; copy improved core components back here.
+- **Lessons from a live project:** update `taste-layer.md`; copy improved core components back here.
 
 Companion skills used in the verify step: `emilkowal-animations` and `craft-design-engineering` (`npx skills add gustavo-fior/craft`).
