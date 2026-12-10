@@ -3,6 +3,6 @@
 node_modules/
 
 # Client work and studio terms: local only, never published
-skills/new-brand-project/assets/components/examples/*/
+skills/st-new-project/assets/components/examples/*/
 tests/real-runs/
 skills/proposal/references/studio-terms.md

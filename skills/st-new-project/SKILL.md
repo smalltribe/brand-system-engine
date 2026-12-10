@@ -1,13 +1,23 @@
 ---
-name: new-brand-project
-description: "Scaffold a new brand project in one command: creates the v2 project folder (phases 01-discovery to 07-handover plus protocol/) in the current directory, drops in project.json, DESIGN.md, TODO.md, CLAUDE.md and the phase templates, then onboards the inputs (briefing, current website for content, Figma or brand book for identity, reference URLs or images for style, website stack, optional product module), extracts them into DESIGN.md, tokens.json and the immersion files, and bootstraps the website when the stack is Framer. Use when the user says 'new brand project', 'scaffold the project', 'start a new website project', or invokes /new-brand-project <name>."
+name: st-new-project
+description: "Start a new smalltribe client project (brand, product, website or any mix) in one command: reads the accepted offer and the project from Notion, creates the v2 project folder (phases 01-discovery to 07-handover plus protocol/) in the current directory, drops in project.json, DESIGN.md, TODO.md, CLAUDE.md and the phase templates, then onboards the inputs (briefing, current website for content, Figma or brand book for identity, reference URLs or images for style, website stack, optional product module), extracts them into DESIGN.md, tokens.json and the immersion files, and bootstraps the website when the stack is Framer. Also sets up the repo, the Drive folder and the branding FigJam, and writes a short handover note for the designer. Use when the user says 'new project', 'new brand project', 'set up the project', 'offer accepted, set it up', or invokes /st-new-project <name or Notion link>."
 ---
 
-# New brand project
+# New project
 
-One command turns an empty project folder into a working setup laid out as project folder spec v2 (`docs/folder-spec.md` in the brand-system-engine repo): one folder per phase, a protocol, `project.json` as the state, `DESIGN.md` and `tokens.json` as the brand system. Then it onboards the inputs, extracts the brand and, when the website stack is Framer, bootstraps the Framer project.
+Projects come in different shapes (brand, product, website, or a mix); the accepted offer says which. One command turns an empty project folder into a working setup laid out as project folder spec v2 (`docs/folder-spec.md` in the brand-system-engine repo): one folder per phase, a protocol, `project.json` as the state, `DESIGN.md` and `tokens.json` as the brand system. Then it onboards the inputs, extracts the brand and, when the website stack is Framer, bootstraps the Framer project.
 
-Run the scaffold from the project folder the user created (the current working directory). Project folders are git repositories under `~/dev/clients/<slug>`, never in Google Drive or another synced folder: the script refuses those paths. Heavy media (video, photo originals) stays on the shared drive, git-ignored locally and linked from `02-immersion/sources.md`. Never scaffold into `~` or into an existing project (one with a `project.json` or `DESIGN.md`) without asking.
+Create the folder `~/dev/clients/<slug>` yourself when it does not exist and work from there (change into it with the directory tool when the platform has one); do not scaffold into whatever folder the session started in. Project folders are git repositories under `~/dev/clients/<slug>`, never in Google Drive or another synced folder: the script refuses those paths. Heavy media (video, photo originals) stays on the shared drive, git-ignored locally and linked from `02-immersion/sources.md`. Never scaffold into `~` or into an existing project (one with a `project.json` or `DESIGN.md`) without asking.
+
+## Step 0 — Read the project from Notion (before asking anything)
+
+Notion is the source of truth for the commercial side (st-ops: Call → Deal → Angebot → Projekt). Start from the Notion project page (Projects database) or search Notion for the client name, then follow its relations one level:
+
+- **Accepted offer** (Angebote, status Angenommen): modules and scope, website yes or no, product and its stack, dates, price, the named contacts. **The accepted offer is the source of truth.** Where the call or the questionnaire says something else, the offer wins: record that once as a decision ("offer is source of truth") and do not raise the difference as an open question.
+- **Client** (Kunden / CRM): legal name, contacts with e-mail, the Drive-Link and Kürzel fields.
+- **Calls** (meeting notes) and the **questionnaire**: briefing material for `intake`. Check whether the questionnaire is final or still work in progress; if it is WIP, say so in the briefing's Sources line and add "re-run intake when the questionnaire is final" to `TODO.md`.
+
+Everything the offer answers is not asked again in Step 2: modules, website stack (`none` when the offer excludes the website), product module and its stack. Pass `--stack` to the scaffold when the offer settles it.
 
 ## Step 1 — Scaffold (always)
 
@@ -60,17 +70,19 @@ Pass the name from the command argument; if none was given, use the current fold
     log/                 one file per touchpoint; README.md describes the entry format
 ```
 
-◆ = canonical file. The script also writes a `.gitignore` (heavy media, captures, `.engine/`), runs `git init` and makes the first commit ("Scaffold <name>"). After it runs, print the tree once and open Finder on the folder (`open .`). Then ask whether to create the private GitHub repository now; on yes:
+◆ = canonical file. With `--stack none` the website part shrinks to `build.md` (the record that there is no website): no `content/`, no `launch.md`, no website asks in `TODO.md`. The script also writes a `.gitignore` (heavy media, captures, `.engine/`), runs `git init` and makes the first commit ("Scaffold <name>") on `main`. After it runs, print the tree once and open Finder on the folder (`open .`).
+
+Create the private GitHub repository right away, while `main` is still the only branch (`--push` pushes the current branch only, so a repo created later from a feature branch has no `main` on GitHub):
 
 ```bash
 gh repo create smalltribe/<slug> --private --source . --push
 ```
 
-Record the repo URL in `project.json` → `links.repo`.
+Record the repo URL in `project.json` → `links.repo`. All later work goes on a branch and lands through a pull request; merge it before anyone else clones the repo.
 
-## Step 2 — Onboarding (one question, seven inputs)
+## Step 2 — Onboarding (one question, only what Notion did not answer)
 
-Ask once, with the platform's question tool (`AskUserQuestion` in Claude Code, `request_user_input` in Codex, `ask_user` in Gemini; otherwise numbered options and wait for the reply):
+Ask once, and only for the inputs Step 0 left open, with the platform's question tool (`AskUserQuestion` in Claude Code, `request_user_input` in Codex, `ask_user` in Gemini; otherwise numbered options and wait for the reply):
 
 1. **Briefing** — everything that gives context, in any form: text pasted into the chat, a Notion or Google Docs link, a PDF proposal, call notes or a transcript, a deck. Ask for as much as exists; more context is better than less. Save raw material into `01-discovery/call/`, then load the `intake` skill, which owns `01-discovery/briefing.md` and normalises everything into it. Anything the briefing leaves open goes into its "Open questions" and `TODO.md`.
 2. **Content source** — URL of the current website (copy and assets come from there), plus any copy documents. Confirm it is content authority only.
@@ -78,7 +90,7 @@ Ask once, with the platform's question tool (`AskUserQuestion` in Claude Code, `
 4. **Style references** — up to ~10 URLs pasted into the chat, or "I'll drop them into `02-immersion/references/`" (URLs into `references.md`, images into `images/`); ask the user to say when the folder is filled. Also: any anti-references.
 5. **Website stack** — Claude Code + Next.js (`nextjs`) / Framer (`framer`) / Webflow (`webflow`) / custom (`custom`) / no website (`none`). Skip when `--stack` was passed in Step 1. For Framer, also ask for the existing project URL or "create new".
 6. **Product module** — does the project include a product (app, platform) whose UI should follow the brand? Yes / no.
-7. **Drive folder** — link to the shared-drive folder for heavy media, if one exists.
+7. **Team** — who works on the project besides the user (the brand designer, a developer), so Step 2b can share the workspace with them.
 
 Write the answers down:
 
@@ -86,12 +98,22 @@ Write the answers down:
 - The stack into `project.json` → `stack.website` and into `06-expression/website/build.md` § Stack. `modules` holds `"brand"`, plus `"website"` unless the stack is `none`. If the stack was chosen here rather than in Step 1:
   - `framer`: install the adapter with `bash scripts/scaffold.sh --adapter-only --stack framer` (copies components and guides into `06-expression/website/framer/`) and remove the `<!-- framer:start -->` / `<!-- framer:end -->` marker lines from `build.md`, keeping the section between them.
   - any other stack: delete the marked Framer section from `build.md`. The website step for Next.js, Webflow and custom is handled by a stack adapter that is not part of this skill yet; record the choice and where the build will live in `build.md` and stop the website work there.
-- Product: on yes, add `"product"` to `modules`, create `06-expression/product/` (with a `.keep`), and leave `stack.product` as `null` until it is decided.
+- Product: on yes, add `"product"` to `modules`, create `06-expression/product/` (with a `.keep`), and set `stack.product` when the offer names it (e.g. `angular`), otherwise leave it `null`.
 - A protocol entry for the onboarding session in `protocol/log/` (format in `protocol/log/README.md`), and a row in `protocol/decisions.md` for the stack choice.
 
 Anything not provided becomes an open ask in `TODO.md` under Client owes or Studio owes. If nothing at all is provided, stop after the scaffold and say what to add where.
 
-A `capture` skill that turns touchpoints (Figma comments, Notion transcripts, mail) into protocol entries is planned. Until it exists, write log entries and decision rows by hand in the format of `protocol/log/README.md`.
+Later touchpoints (Figma comments, Notion transcripts, mail, Slack) go into the protocol with the `capture` skill.
+
+## Step 2b — Workspace (Drive, FigJam, team)
+
+Set up where the team works, and link every place back into the project.
+
+- **Drive.** In the shared drive "01 Projekte" create `<kürzel> – <name>` (three lowercase letters, like the existing client folders; reuse the Kürzel from Notion when it is set). Subfolders: `01 Material vom Kunden`, `02 Research & Referenzen`, `03 Exploration`, `04 Direction`, `05 Brand System` (`Logo`, `Fonts`, `Bildwelt`, plus one per named sub-brand or agent), `06 Anwendungen` (one per channel in the offer, e.g. `ITB`, `Social`, `Product`), `07 Übergabe`. Record the link in `project.json` → `links.drive` and `02-immersion/sources.md`.
+- **Branding FigJam.** The Figma connector can neither create projects nor duplicate templates. Ask the user to duplicate the smalltribe branding FigJam template into the client's Figma project and send the board link. Then check its pages (01 Research & Discovery with its sections, 02 Moodboards, 03 Selections, 04 First Directions), fill the "Briefing & Questionnaire" section from the briefing and the questionnaire (stickies in rows: core, audience, personality and voice, not this, scope and dates, still open in another colour; a status line when the questionnaire is WIP), and record the link in `links.figma` and `sources.md`. Renaming the file ("<Client> – Branding") and deleting the empty "Page 1" are left to the user.
+- **Notion back-links.** Write the Kürzel and the Drive link into the Notion project and client records (fields `Kürzel`, `Drive-Link`), and the repo link where the project page has a field for it.
+- **Sharing.** Share the Drive folder with each team member (writer) through the Drive connector. Figma sharing and Slack (channel `#<kürzel>-<slug>`, invites) have no connector route: list them for the user as one line each. GitHub: invite collaborators by username (`gh api -X PUT repos/smalltribe/<slug>/collaborators/<user> -f permission=push`); with only an e-mail address the user invites them in the web UI.
+- **Note for the team.** Write a short message the user can forward, in the user's language: the FigJam and Drive links, the repo, and "tell Claude to fetch the repo into `~/dev/clients/<slug>`" — no git commands and no working rules, since the recipient works with Claude, which reads `CLAUDE.md`. End with the most important date from the offer.
 
 ## Step 3 — Extract
 

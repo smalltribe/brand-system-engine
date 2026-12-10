@@ -167,16 +167,16 @@ The printout concatenates, in phase order, each phase's canonical files, then `d
 | `01-discovery/proposal.md` | `proposal` | exists (writes to `proposal/proposal.md`, move needed) |
 | `01-discovery/questionnaire.md` | `brand-questionnaire` | exists (writes to `brand/questionnaire.md`, move needed) |
 | `02-immersion/foundation.md`, `research/`, `audit/` | `immersion` | new |
-| `02-immersion/references/distill.md` | `immersion` (from `new-brand-project` style-distill) | split out |
+| `02-immersion/references/distill.md` | `immersion` (from `st-new-project` style-distill) | split out |
 | `03-exploration/territories.md` | `exploration` | new |
 | `04-direction/directions.md` | `direction` | new |
-| `DESIGN.md`, `05-system/tokens/tokens.json` | `system` (from `new-brand-project` extract) | split out |
+| `DESIGN.md`, `05-system/tokens/tokens.json` | `system` (from `st-new-project` extract) | split out |
 | `05-system/guide.json` | `system` (publish to Manual: see Guideline) | new |
-| `06-expression/website/build.md` + adapter | `website` (per stack; Framer from `new-brand-project`) | split out |
+| `06-expression/website/build.md` + adapter | `website` (per stack; Framer from `st-new-project`) | split out |
 | `06-expression/product/product.md` | `product` | new |
 | `07-handover/` | `handover` | new |
 | `protocol/log/`, `raw/`, `decisions.md` | `capture` | exists |
-| `project.json`, scaffold | `new-brand-project` (renamed to the engine entry skill) | exists, rework |
+| `project.json`, scaffold | `st-new-project` (renamed to the engine entry skill) | exists, rework |
 
 ## Handover package: `07-handover/<slug>-brand-kit/`
 

@@ -27,7 +27,7 @@ import { fileURLToPath } from 'node:url';
 const ENGINE_DIR = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(ENGINE_DIR, '..', '..');
 const SKILLS_DIR = path.join(REPO_ROOT, 'skills');
-const SCAFFOLD_SH = path.join(SKILLS_DIR, 'new-brand-project', 'scripts', 'scaffold.sh');
+const SCAFFOLD_SH = path.join(SKILLS_DIR, 'st-new-project', 'scripts', 'scaffold.sh');
 const UI_DIR = path.join(ENGINE_DIR, 'ui');
 
 // project.json schema 2 (docs/folder-spec.md): phases -> { status, steps: { id: status }, gate }.

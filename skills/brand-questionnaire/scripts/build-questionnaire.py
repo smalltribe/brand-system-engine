@@ -20,7 +20,7 @@ BANK = HERE.parent / "assets" / "question-bank.json"
 TEMPLATE = HERE.parent / "assets" / "questionnaire.html"
 
 def slugify(s):
-    # Same transliteration as new-brand-project's scaffold.sh ("Müller" → mueller, not m-ller).
+    # Same transliteration as st-new-project's scaffold.sh ("Müller" → mueller, not m-ller).
     for a, b in (("ä", "ae"), ("ö", "oe"), ("ü", "ue"), ("Ä", "ae"), ("Ö", "oe"), ("Ü", "ue"), ("ß", "ss")):
         s = s.replace(a, b)
     return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")

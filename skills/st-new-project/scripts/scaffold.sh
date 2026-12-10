@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Scaffold a brand project (project folder spec v2) in the current directory.
 # Usage:
-#   bash scripts/scaffold.sh "<Project name>" [--stack <nextjs|framer|webflow|custom|none>]
+#   bash scripts/scaffold.sh "<Project name>" [--stack <nextjs|framer|webflow|custom|none>]   # none: no content/, launch.md or website asks
 #   bash scripts/scaffold.sh --adapter-only --stack <stack>   # add the website adapter to an existing project
 set -euo pipefail
 
@@ -106,10 +106,11 @@ DIRS=(
   03-exploration/moodboards 03-exploration/experiments
   04-direction
   05-system/tokens 05-system/logo 05-system/assets/photos 05-system/assets/icons 05-system/assets/motifs 05-system/assets/video 05-system/generators 05-system/exports
-  "$WEB/content/pages"
   07-handover
   protocol/log
 )
+# Without a website only build.md stays, as the record of that decision.
+if [ "$STACK" = none ]; then DIRS+=("$WEB"); else DIRS+=("$WEB/content/pages"); fi
 mkdir -p "${DIRS[@]}"
 
 render() { # render <template> <target>
@@ -132,8 +133,10 @@ render "$TPL/sources.md"      02-immersion/sources.md
 render "$TPL/references.md"   02-immersion/references/references.md
 render "$TPL/territories.md"  03-exploration/territories.md
 render "$TPL/directions.md"   04-direction/directions.md
-render "$TPL/sitemap.md"      "$WEB/content/sitemap.md"
-render "$TPL/launch.md"       "$WEB/launch.md"
+if [ "$STACK" != none ]; then
+  render "$TPL/sitemap.md"      "$WEB/content/sitemap.md"
+  render "$TPL/launch.md"       "$WEB/launch.md"
+fi
 render "$TPL/build.md"        "$WEB/build.md"
 render "$TPL/handover.md"     07-handover/handover.md
 render "$TPL/decisions.md"    protocol/decisions.md
@@ -148,6 +151,14 @@ case "$STACK" in
   *)      sed -i.bak -e '/<!-- framer:start -->/,/<!-- framer:end -->/d' "$WEB/build.md";;
 esac
 rm -f "$WEB/build.md.bak"
+
+# Website-only asks leave TODO.md when there is no website.
+if [ "$STACK" = none ]; then
+  sed -i.bak -e '/Hero footage/d' -e '/Customer video files/d' -e '/Copy approval per page/d' \
+             -e 's/plus CMS exports for blog \/ news \/ jobs if they exist/content authority only/' \
+             -e 's/Website stack confirmed and recorded in `project.json` → `stack.website`/Website stack: none (recorded in `project.json`)/' TODO.md
+  rm -f TODO.md.bak
+fi
 
 install_adapter
 

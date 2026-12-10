@@ -6,7 +6,7 @@ The north star is in `docs/vision.md`. The folder contract every skill reads and
 
 ## Principles
 
-- **Local-agent-first.** The main interface is Claude Code running locally in a client project folder. Each stage is a skill that you can run yourself (`/intake`, `/proposal`, `/brand-questionnaire`, `/new-brand-project`). The browser app in `apps/engine` is an optional view over the folder and does not drive the process. New capability goes into skills first.
+- **Local-agent-first.** The main interface is Claude Code running locally in a client project folder. Each stage is a skill that you can run yourself (`/intake`, `/proposal`, `/brand-questionnaire`, `/st-new-project`). The browser app in `apps/engine` is an optional view over the folder and does not drive the process. New capability goes into skills first.
 - **The folder is the database.** Each step reads files and writes one canonical file (`01-discovery/briefing.md`, `02-immersion/foundation.md`, `DESIGN.md`, …) plus its status in `project.json`. The folder holds all state; there are no hidden stores.
 - **No hosting, no database** at the proof-of-concept stage. Anything client-facing is a self-contained file, such as the questionnaire HTML with its answers JSON.
 - **Stack-open.** The website stage is not limited to Framer. Onboarding asks for the stack: agent-driven (Claude Code + Next.js), Framer, Webflow or custom. Product cohesion is an optional stage for projects that include a product.
