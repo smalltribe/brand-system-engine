@@ -135,7 +135,6 @@ The order is load-bearing: text presets can only carry tiers that real breakpoin
 
 `npx @framer/agent@latest project new` creates the project **via browser approval** — it prints nothing and appears to hang until the user approves it in the browser tab it opened. Say so rather than waiting in silence, and run it with `--debug` if nothing comes back.
 
-Read `references/framer-gotchas.md` before the first `applyChanges`.
 
 **Any other stack.** Skip this step. The build for Next.js, Webflow and custom comes from a stack adapter to be added later; `build.md` records the choice and its status stays open.
 
