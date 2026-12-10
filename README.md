@@ -12,12 +12,12 @@ smalltribe's branding process as Claude Code skills over a project folder: from 
 | `skills/capture` | `/capture <link>` · `/capture print` | Turns one touchpoint (Notion call, Figma comment round, mail, Slack, pasted notes) into a `protocol/log/` entry with verbatim quotes, feedback and decisions, updates `decisions.md` and `TODO.md`, sets phase gates on approvals, and prints the full protocol. |
 | `skills/brand-questionnaire` | `/brand-questionnaire` | Assembles a customised client questionnaire from the briefing (module-based question bank), delivers it as a self-contained HTML file or a Notion page, and ingests the answers into `01-discovery/questionnaire.md` plus a protocol entry. |
 | `skills/intake` | `/intake <notion url>` | Turns a discovery call — a Notion page, the files in `01-discovery/call/`, or pasted notes — into `01-discovery/briefing.md`, mirrors the gaps into `TODO.md`, writes a protocol entry and fills `project.json`. Runs headlessly; never asks. |
-| `skills/new-brand-project` | `/new-brand-project <name>` | Scaffolds the v2 project folder under `~/dev/clients` as a git repo (phase folders, protocol, templates), onboards the inputs including the website stack, extracts them into `DESIGN.md` and `tokens.json`, and bootstraps Framer when that is the stack. |
+| `skills/st-new-project` | `/st-new-project <name>` | Scaffolds the v2 project folder under `~/dev/clients` as a git repo (phase folders, protocol, templates), onboards the inputs including the website stack, extracts them into `DESIGN.md` and `tokens.json`, and bootstraps Framer when that is the stack. |
 | `skills/proposal` | `/proposal` | Turns the briefing plus modules into a short proposal (`01-discovery/proposal.md`, ≤ ~1,000 words, bullets) in the studio's structure, with fixed studio terms copied verbatim. |
 
 ### Onboarding inputs
 
-The `new-brand-project` skill asks for these once and gives each a job:
+The `st-new-project` skill asks for these once and gives each a job:
 
 | Input | Job | Lands in |
 |---|---|---|
@@ -34,11 +34,11 @@ Six phases, each ending with a client gate, then the handover. The Protocol (fee
 | # | Phase | What happens | Skills |
 |---|---|---|---|
 | 1 | Discovery | Call, intake, briefing, proposal, questionnaire | `intake` ✓, `proposal` ✓, `brand-questionnaire` ✓ |
-| 2 | Immersion | Research, audit, references → strategic foundation | `new-brand-project` (references distill, content harvest) ✓; research/foundation: planned |
+| 2 | Immersion | Research, audit, references → strategic foundation | `st-new-project` (references distill, content harvest) ✓; research/foundation: planned |
 | 3 | Exploration | Moodboards, territories, generator experiments | planned |
 | 4 | Direction | Real directions, one gets chosen | planned |
-| 5 | System | Logo, colour, type, motifs, tokens, `DESIGN.md`, generators; guide published to Manual | `new-brand-project` (extract) ✓; Manual bridge: planned |
-| 6 | Expression | Website on any stack (Claude Code + Next.js, Framer, Webflow, custom), optional product, touchpoints | Framer adapter in `new-brand-project` ✓; other stacks, product: planned |
+| 5 | System | Logo, colour, type, motifs, tokens, `DESIGN.md`, generators; guide published to Manual | `st-new-project` (extract) ✓; Manual bridge: planned |
+| 6 | Expression | Website on any stack (Claude Code + Next.js, Framer, Webflow, custom), optional product, touchpoints | Framer adapter in `st-new-project` ✓; other stacks, product: planned |
 | → | Handover | Guideline, client brand kit (zip), agent-ready `design.md` | planned |
 | ∞ | Protocol | One log entry per touchpoint, decision register, printout | `capture` ✓ (`intake` and `brand-questionnaire` write their own entries in the same format) |
 
@@ -73,7 +73,7 @@ This installs every skill in `skills/` into `~/.claude/skills/`. Re-run to updat
 For development, symlink the skill instead so edits are live:
 
 ```bash
-ln -s ~/dev/brand-system-engine/skills/new-brand-project ~/.claude/skills/new-brand-project
+ln -s ~/dev/brand-system-engine/skills/st-new-project ~/.claude/skills/st-new-project
 ```
 
 ## Layout
@@ -91,7 +91,7 @@ skills/
   intake/
     SKILL.md                 collect (Notion / intake/ / prompt) → normalise → mirror gaps → summary → project.json
     references/              briefing-map.md, notion-sources.md
-  new-brand-project/
+  st-new-project/
     SKILL.md                 the workflow (scaffold → sources → extract → Framer → verify → hand over)
     scripts/                 scaffold.sh (v2 tree; --stack, --adapter-only), hatch-extract.py
     references/              extract.md, content-harvest.md, style-distill.md,

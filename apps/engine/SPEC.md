@@ -9,7 +9,7 @@ Environment: Node ≥ 20, macOS, `claude` CLI on PATH (Claude Code ≥ 2.1). The
 ## Folders
 
 - `ROOT` = directory holding one folder per client project. Default `~/dev/clients`, override with env `BRAND_ENGINE_ROOT` or `--root <dir>`. Created if missing.
-- A project folder is created by `skills/new-brand-project/scripts/scaffold.sh "<Name>" [--stack <stack>]` run inside `ROOT/<slug>` (the script runs `git init` and refuses synced-cloud paths). The skill dir resolves relative to the repo: `<repo>/skills/...`.
+- A project folder is created by `skills/st-new-project/scripts/scaffold.sh "<Name>" [--stack <stack>]` run inside `ROOT/<slug>` (the script runs `git init` and refuses synced-cloud paths). The skill dir resolves relative to the repo: `<repo>/skills/...`.
 - Inside a project: the tree from `docs/folder-spec.md` (project folder spec v2): `project.json`, `CLAUDE.md`, `DESIGN.md`, `TODO.md`, `01-discovery/` … `07-handover/`, `protocol/` and `.engine/` (the app's run logs, git-ignored).
 
 ## project.json (schema 2)
@@ -52,12 +52,12 @@ The phases, in order:
    - `proposal` — Inputs `modules` (multiselect: technology, product, website, video, presentation, print, social), `notes`. Action `write-proposal`: loads the `proposal` skill. Output `01-discovery/proposal.md`. Needs the briefing.
    - `questionnaire` — Inputs `modules` (default = proposal modules), `salutation`, `return_by`, `contact`, `answers` (file, .json, saved to `01-discovery/questionnaire/<slug>-answers.json`). Action `build`: `brand-questionnaire` Steps 1–4, writes `01-discovery/questionnaire/<slug>-questionnaire.html` (offered as download). Action `ingest`: Step 5 for the answers file. Output `01-discovery/questionnaire.md`. Needs the briefing.
 2. `immersion` — Immersion (gate: foundation agreed).
-   - `references` — Sources & references. Inputs `figma_url`, `website_url`, `reference_urls`, `framer_url`. Action `extract`: `new-brand-project` Steps 2–3 with the answers given; writes `02-immersion/sources.md`, `02-immersion/audit/content/`, `06-expression/website/content/sitemap.md`, `05-system/exports/`, `02-immersion/references/distill.md` + `references.md`, and the first draft of `DESIGN.md` and `05-system/tokens/tokens.json`. Output `02-immersion/references/distill.md`; tabs for `sources.md` and `references.md`.
+   - `references` — Sources & references. Inputs `figma_url`, `website_url`, `reference_urls`, `framer_url`. Action `extract`: `st-new-project` Steps 2–3 with the answers given; writes `02-immersion/sources.md`, `02-immersion/audit/content/`, `06-expression/website/content/sitemap.md`, `05-system/exports/`, `02-immersion/references/distill.md` + `references.md`, and the first draft of `DESIGN.md` and `05-system/tokens/tokens.json`. Output `02-immersion/references/distill.md`; tabs for `sources.md` and `references.md`.
    - `foundation` — shows `02-immersion/foundation.md`. No action yet.
 3. `exploration` — Exploration. Step `territories` shows `03-exploration/territories.md`. No action yet.
 4. `direction` — Direction. Step `directions` shows `04-direction/directions.md`. No action yet.
 5. `system` — System. Step `design` shows `DESIGN.md` with a tab for `05-system/tokens/tokens.json` (non-Markdown files render as a code block). No action; needs `DESIGN.md`.
-6. `expression` — Expression. Step `website` shows `06-expression/website/build.md` (tab: `launch.md`). Action `bootstrap` (Framer bootstrap, `new-brand-project` Step 4, adapter in `06-expression/website/framer/`) runs only when `stack.website` is `framer`; for any other stack the step just shows `build.md`. Needs `DESIGN.md`.
+6. `expression` — Expression. Step `website` shows `06-expression/website/build.md` (tab: `launch.md`). Action `bootstrap` (Framer bootstrap, `st-new-project` Step 4, adapter in `06-expression/website/framer/`) runs only when `stack.website` is `framer`; for any other stack the step just shows `build.md`. Needs `DESIGN.md`.
 7. `handover` — Handover. Step `handover` shows `07-handover/handover.md`. No action yet.
 8. `protocol` (pseudo) — Protocol. Step `decisions` shows `protocol/decisions.md` and lists `protocol/log/*.md` as tabs. No status, no Approve / Skip.
 
@@ -104,7 +104,7 @@ The UI is read-only: an overview of one project folder. All the work happens in 
 - `intake`: Notion link(s) and/or `01-discovery/call/*.md` → `01-discovery/briefing.md`.
 - `proposal`: briefing + chosen modules → `01-discovery/proposal.md`.
 - `brand-questionnaire`: questionnaire HTML and answers ingest → `01-discovery/questionnaire.md`.
-- `new-brand-project`: scaffold (Step 1), extract (Steps 2–3) and Framer bootstrap (Step 4), callable with answers pre-supplied.
+- `st-new-project`: scaffold (Step 1), extract (Steps 2–3) and Framer bootstrap (Step 4), callable with answers pre-supplied.
 
 Immersion research and foundation, exploration, direction, system and handover have no skill yet; their steps show the canonical file and are approved by hand.
 

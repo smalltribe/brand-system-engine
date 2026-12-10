@@ -33,7 +33,7 @@ Flags win over the environment. The stages file is re-read whenever it changes o
 
 ## Where things live
 
-- `ROOT/<slug>/` — one folder per project, created by `skills/new-brand-project/scripts/scaffold.sh "<Name>" [--stack <stack>]` run inside it. It is a git repo; the scaffold refuses synced-cloud paths, so `ROOT` must be a local path such as `~/dev/clients`.
+- `ROOT/<slug>/` — one folder per project, created by `skills/st-new-project/scripts/scaffold.sh "<Name>" [--stack <stack>]` run inside it. It is a git repo; the scaffold refuses synced-cloud paths, so `ROOT` must be a local path such as `~/dev/clients`.
 - `ROOT/<slug>/project.json` — schema 2: name, slug, client, modules, stack, links and `phases.<phase>` = `{ status, steps: { <step>: status }, gate }`. Phase status is `todo | active | review | approved | skipped`, step status is `todo | active | review | done | skipped`. Approving a gate writes `gate: { approved: <date>, by: "studio", log: null }`. The server merges into this file and never deletes keys it does not know. If a project folder has no `project.json`, the server writes a schema 2 one.
 - A project whose `project.json` still has the v1 `stages` layout is listed as **v1 — migrate** and is read-only: the server never rewrites it, and PATCH and runs answer `409`. Migrate it by hand following `docs/folder-spec.md` › Migration from v1.
 - `ROOT/<slug>/.engine/runs.log` — one line per run: `iso  phase/step  action  exit  seconds`.

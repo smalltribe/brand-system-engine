@@ -260,7 +260,7 @@
     return get('/api/projects').then(function (list) {
       list = list.filter(function (p) { return !p.legacy; });
       var sel = $('project');
-      if (!list.length) { sel.hidden = true; $('nav').innerHTML = ''; $('view').innerHTML = '<p class="empty">No projects yet. Create one with <code>/new-brand-project</code> in Claude Code.</p>'; return; }
+      if (!list.length) { sel.hidden = true; $('nav').innerHTML = ''; $('view').innerHTML = '<p class="empty">No projects yet. Create one with <code>/st-new-project</code> in Claude Code.</p>'; return; }
       sel.innerHTML = list.map(function (p) { return '<option value="' + esc(p.slug) + '">' + esc(p.name) + '</option>'; }).join('');
       var last = store('be.project');
       state.slug = list.some(function (p) { return p.slug === last; }) ? last : list[0].slug;

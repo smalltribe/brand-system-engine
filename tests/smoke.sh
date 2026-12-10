@@ -6,7 +6,7 @@
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-SCAFFOLD="$REPO/skills/new-brand-project/scripts/scaffold.sh"
+SCAFFOLD="$REPO/skills/st-new-project/scripts/scaffold.sh"
 QDIR="$REPO/skills/brand-questionnaire/scripts"
 ENGINE="$REPO/apps/engine/engine.mjs"
 export PYTHONDONTWRITEBYTECODE=1

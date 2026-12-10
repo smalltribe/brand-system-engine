@@ -7,7 +7,7 @@ description: "Turn a discovery call into the project briefing: fetch the Notion 
 
 First step of the Discovery phase. One discovery call — a transcript, a set of notes, a Notion page, plus whatever the studio added afterwards — becomes `01-discovery/briefing.md`, the file every later step reads.
 
-Run inside a project folder scaffolded by `new-brand-project` (project folder spec v2: `docs/folder-spec.md` in the brand-system-engine repo, `~/dev/brand-system-engine`). The briefing template is already there; this skill fills it, it does not replace it.
+Run inside a project folder scaffolded by `st-new-project` (project folder spec v2: `docs/folder-spec.md` in the brand-system-engine repo, `~/dev/brand-system-engine`). The briefing template is already there; this skill fills it, it does not replace it.
 
 **Never ask questions.** This skill runs headlessly from the Brand Engine app as well as interactively. Missing facts stay marked as unknown and are mirrored into `TODO.md` — they are never guessed, and they never become a question to the user mid-run.
 
@@ -19,7 +19,7 @@ Read `project.json` first. If it has a v1 `stages` object and no `phases` object
 
 Three input kinds, in this priority order. Use all that exist; later sources fill gaps in earlier ones.
 
-1. **Notion page URL(s) given in the prompt.** Fetch with the Notion tool (`notion-fetch` in Claude Code; the platform's Notion integration otherwise). Follow links one level: the actual call notes often live in a child page or in a "Meeting notes" database row linked from the page that was handed over. Transcripts run long — read the whole thing rather than the first screen. Details and traversal rules: `references/notion-sources.md`.
+1. **Notion page URL(s) given in the prompt.** Fetch with the Notion tool (`notion-fetch` in Claude Code; the platform's Notion integration otherwise). Follow links one level, including the project's relations to the accepted offer, the client record and the questionnaire: the actual call notes often live in a child page or in a "Meeting notes" database row linked from the page that was handed over. Transcripts run long — read the whole thing rather than the first screen. Details and traversal rules: `references/notion-sources.md`.
 2. **Files in `01-discovery/call/`**, read with the native file-read tool (Read in Claude Code):
    - `01-discovery/call/discovery-call.md` — the transcript or the notes, pasted by the user.
    - `01-discovery/call/comments.md` — the studio's own additions, questions and comments. **These take precedence over anything inferred from the call.** Where a comment contradicts the transcript, the comment wins; where a comment asks a question, that question goes into "Open questions from the briefing", not into the body as a fact.
@@ -44,7 +44,9 @@ Rules:
 - **Quote the client verbatim** under "The client's own words". Their wording for how the site should feel, what they liked and disliked, what the last site got wrong. Quote, never paraphrase; keep the original language of the quote even when the surrounding briefing is in English, and add a short English gloss in brackets when the quote is not in English.
 - **Attribute** in the `Sources:` line: the Notion page title and URL, the call files used, the date of the call if it is known, and the protocol log entry written in Step 5.
 - **Separate fact from reading.** A conclusion drawn from the call rather than stated in it is marked inline, e.g. `(read from the call, confirm)`.
-- Contradictions between sources are not resolved silently: state the version that wins (comments > client's later statement > earlier statement) and put the contradiction into the open questions.
+- **The accepted offer is the source of truth** for scope, modules, dates and named contacts. When the Notion project links an offer with status "Angenommen", read it first. Where the call or the questionnaire differs, the offer wins: say so once in a `Precedence:` line under the briefing's Sources line and log it as a single decision; these differences are not open questions.
+- Other contradictions are not resolved silently: state the version that wins (offer > comments > client's later statement > earlier statement) and put the contradiction into the open questions.
+- **Questionnaire status.** If the questionnaire is still being filled in, mark it in the Sources line ("work in progress at the client, answers may change") and add "update the briefing once the questionnaire is final" to `TODO.md` → Studio owes.
 
 ## Step 3 — Mirror the gaps
 
@@ -85,7 +87,7 @@ Read `project.json`, modify, write back. **Keep every key that is already there*
 - `stack.website` — only when the call named it: one of `nextjs | framer | webflow | custom | none`. The website stack is open; never default to Framer. A preference that is not yet a decision stays out of `project.json` and goes into the briefing's open questions.
 - `phases.discovery.steps.intake` — `done` once the briefing is written. When `phases.discovery.status` is `todo`, set it to `active`. Never set a gate or `approved`.
 
-Leave a field untouched when the intake did not establish it; never overwrite a non-empty value with an empty one. If `project.json` does not exist (the folder was not scaffolded by `new-brand-project`), skip this step silently.
+Leave a field untouched when the intake did not establish it; never overwrite a non-empty value with an empty one. If `project.json` does not exist (the folder was not scaffolded by `st-new-project`), skip this step silently.
 
 ## Output
 

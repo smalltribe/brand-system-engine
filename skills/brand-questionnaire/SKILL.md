@@ -7,7 +7,7 @@ description: "Build a customised brand and website questionnaire for a client fr
 
 Last step of the Discovery phase, after intake and proposal. The question bank in `assets/question-bank.json` holds every question the studio asks, grouped into modules. The skill assembles the modules the proposal covers, customises wording and pre-fills what the calls already answered, delivers the questionnaire, and later turns the answers into `01-discovery/questionnaire.md` plus references, briefing, TODO and protocol updates.
 
-Run inside a project folder scaffolded by `new-brand-project` (project folder spec v2: `docs/folder-spec.md` in the brand-system-engine repo, `~/dev/brand-system-engine`). It needs `01-discovery/briefing.md`. Raw material lives in `01-discovery/questionnaire/`; the distilled answers in `01-discovery/questionnaire.md`.
+Run inside a project folder scaffolded by `st-new-project` (project folder spec v2: `docs/folder-spec.md` in the brand-system-engine repo, `~/dev/brand-system-engine`). It needs `01-discovery/briefing.md`. Raw material lives in `01-discovery/questionnaire/`; the distilled answers in `01-discovery/questionnaire.md`.
 
 ## Step 1 — Read the context
 
