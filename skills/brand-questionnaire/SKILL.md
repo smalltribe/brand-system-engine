@@ -57,6 +57,8 @@ python3 scripts/build-questionnaire.py markdown 01-discovery/questionnaire/spec.
 
 Create the page with the Notion tools under the client's project page, titled "Branding & Website Questionnaire — <Name>", from that markdown. Images and links are then dropped by the client directly into the page.
 
+For image pairs, a moodboard or term chips, add a marker line under the question (`Bildpaare:`, `Moodboard (bis 3):`, `Begriffe (bis 5):`) and the blocks below it; the portal turns them into the matching inputs. Format and example: `references/notion-markers.md`.
+
 Record in `TODO.md` under Decisions made: date sent, format, return-by date. In `project.json`, set `phases.discovery.steps.questionnaire` to `active` (read, modify, write back; keep every existing key and the key order).
 
 ## Step 5 — Ingest the answers
