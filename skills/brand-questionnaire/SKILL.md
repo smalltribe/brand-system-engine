@@ -20,7 +20,7 @@ Then read `01-discovery/briefing.md`, `01-discovery/proposal.md` if it exists, a
 With the platform's question tool (`AskUserQuestion` in Claude Code, `request_user_input` in Codex, `ask_user` in Gemini; otherwise numbered options and wait):
 
 1. **Modules** (multi-select, `core` is always in): technology, product, website, video, presentation, print, social. Recommend `project.json` → `modules` when set (its `brand` is the bank's `core`), otherwise the proposal scope. List them with `python3 scripts/build-questionnaire.py modules`.
-2. **Delivery:** HTML file (client fills it in the browser, returns one answers file), Notion page (created under the client's project page, filled by the client in the portal, Step 4b; the default), or both.
+2. **Delivery:** HTML file (client fills it in the browser, returns one answers file), Notion page (created under the client's project page), or both.
 3. **Salutation, return-by date, contact channel** (e.g. "Hi Alex, Sam & Robin", "within ~2 days", "our shared Slack").
 
 ## Step 3 — Assemble and customise
@@ -56,17 +56,6 @@ python3 scripts/build-questionnaire.py markdown 01-discovery/questionnaire/spec.
 ```
 
 Create the page with the Notion tools under the client's project page, titled "Branding & Website Questionnaire — <Name>", from that markdown. Images and links are then dropped by the client directly into the page.
-
-### Step 4b — Portal (always for the Notion route)
-
-The client fills the questionnaire in the smalltribe portal, never in Notion directly. Contract: `~/dev/st-ops/portal/PORTAL.md` § Fragebogen. Do not change any Notion schema.
-
-1. **Page format.** The portal parses the Notion page: the callout on top is the intro (bold salutation, bold "Kick-off:" and "Rücklauf:"), H2 = section, a paragraph starting bold = question, 🟡 = key, grey text = hint, blue "Vorausgefüllt …:" = pre-fill, to-dos under a question = options ("mehrere" in the hint = multi), bullets "A (1) ↔ B (7)" = slider, "reinziehen" in the hint = images, "Link"/"verlinken" = links. The page title contains "Fragebogen", "Questionnaire" or "Brand Discovery", and its parent is a page, not a database.
-2. **Portal task.** Create one row in the Portal-Einträge database: `Typ` To-do, `Titel` "Brand-Discovery-Fragebogen ausfüllen", `Kunde` and `Projekt` set, `Link` = the questionnaire page, `Datum` = return-by date, `Status` Vorschlag, `Gemeldet am` empty. Only the user sets it to Sichtbar, or Claude on the user's explicit word; never before the questionnaire is unlocked in Production, because the task otherwise links to a page the client cannot use.
-3. **Unlock (the user's step).** In Production st-ops serves a questionnaire only when `OPS_FRAGEBOGEN_FREI` (Vercel project st-ops, Production) names the portal task or the client (Notion IDs). The value is a secret and cannot be read back: the user adds the ID (keeping the existing IDs) and redeploys st-ops Production; list it in the final report. Check that the variable's update time is older than the latest Production deployment (`vercel api /v9/projects/st-ops/env`, `/v6/deployments`). First unlock ever: migration 002 (`kopie.fragebogen`) must have run.
-4. **Mail draft.** The mail names `https://clients.smalltribe.studio/fragebogen/<Portal-Eintrag-ID>` (no dashes), never the Notion page, plus the return-by date and that several people can fill it in together. Draft only, the user sends it once the task is visible.
-
-Answers arrive on submit as a dated block at the end of the Notion page ("Antworten aus dem Portal") and the task turns Erledigt; ingest them with the Notion route of Step 5.
 
 Record in `TODO.md` under Decisions made: date sent, format, return-by date. In `project.json`, set `phases.discovery.steps.questionnaire` to `active` (read, modify, write back; keep every existing key and the key order).
 

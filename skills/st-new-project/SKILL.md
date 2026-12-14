@@ -115,12 +115,6 @@ Set up where the team works, and link every place back into the project.
 - **Sharing.** Share the Drive folder with each team member (writer) through the Drive connector. Figma sharing and Slack (channel `#<kürzel>-<slug>`, invites) have no connector route: list them for the user as one line each. GitHub: invite collaborators by username (`gh api -X PUT repos/smalltribe/<slug>/collaborators/<user> -f permission=push`); with only an e-mail address the user invites them in the web UI.
 - **Note for the team.** Write a short message the user can forward, in the user's language: the FigJam and Drive links, the repo, and "tell Claude to fetch the repo into `~/dev/clients/<slug>`" — no git commands and no working rules, since the recipient works with Claude, which reads `CLAUDE.md`. End with the most important date from the offer.
 
-## Step 2c — Questionnaire (fixed part of every project)
-
-- **Ask** "Is there a questionnaire?" only when the user has not said so already; mentioning it in the request counts as yes. Default for brand projects: yes. Put it into the Step 2 question when that question is asked anyway.
-- **On yes, build it** with the `brand-questionnaire` skill as a sub-page of the Notion project page (as before). Set the return-by date: default 2 working days before the kickoff. Record it in `TODO.md` under Client owes.
-- **Portal and mail draft.** The questionnaire always runs through the client portal: `brand-questionnaire` Step 4b creates the portal task, unlocks it and writes the mail draft with the portal link (never the Notion link). Never send the mail; list the draft in the final report.
-
 ## Step 3 — Extract
 
 Three extractions, three guides. 3a is independent of 3b and 3c; run it as a sub-agent in parallel where the platform supports it, otherwise run it last.
