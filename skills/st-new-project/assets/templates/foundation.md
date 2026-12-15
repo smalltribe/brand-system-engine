@@ -11,6 +11,14 @@ The strategic foundation distilled from Discovery and Immersion, and the documen
 - **Unlike:** _[alternatives, named]_
 - **Because:** _[reason to believe]_
 
+## Audiences
+
+Who the work is for, from `01-discovery/questionnaire.md` (Target Audience) and the briefing. One row per audience; work for an audience follows its row on top of Voice.
+
+| Audience | They already believe | They doubt | Where we meet them | What changes for them |
+|---|---|---|---|---|
+| _[primary audience, named as the client names it]_ | _[…]_ | _[…]_ | _[moment and place: sales deck, website, onboarding mail]_ | _[what to lead with; what to leave out; tone shift]_ |
+
 ## Brand core
 
 - **Purpose:** _[why the company exists beyond the offer]_

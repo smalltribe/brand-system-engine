@@ -8,6 +8,7 @@ Class: `missing-rule` · `unclear-routing` · `contradiction` · `wrong-value` �
 
 | Date | Project | Lesson | Class | Fixed in |
 |---|---|---|---|---|
+| 15.12.2026 | smalltribe (own brand) | Two rules contradicted each other and nothing said which wins; agents also could not tell who the work was for or whether a new layout was theirs to make. | missing-rule | `use.md` and `foundation.md` § Audiences templates, kit README rules 3 to 6, `brief-template.md` |
 | 15.12.2026 | fixture (Acme) | A copy task that lets the agent pick the product news tests its imagination, not the kit: it invented a feature and claims. Briefs state the facts and forbid new ones. | test-gap | `assets/tasks.json` (`launch-email`) |
 | 15.12.2026 | fixture (Acme) | Guidance said "files in `assets/motifs/`" and the kit shipped none; the agent could not use the motif. The build now fails when guidance names logo or asset files the kit lacks. | contradiction | `build-kit.py` lint |
 | 15.12.2026 | fixture (Acme) | No logo rules (size, clear space, ground): the agent placed the logo by guess. A final kit now needs `logo/usage.md`. | missing-rule | `logo-usage.md` template, `build-kit.py` lint |

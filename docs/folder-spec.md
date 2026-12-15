@@ -38,6 +38,7 @@ This is the contract every skill reads and writes. A client project is one git r
 │   ├── tokens/tokens.json     ◆ canonical values: W3C DTCG (colour, type, space, radius, motion)
 │   ├── tokens/                derived: tokens.css, tailwind.css (@theme)
 │   ├── logo/                  masters + exports (svg, png), usage.md
+│   ├── use.md                 which rule wins, what an agent makes alone, one-offs, steward
 │   ├── assets/                photos/, icons/, motifs/, video/ (heavy media: see Media)
 │   ├── generators/<name>/     pattern and asset tools, each with a README (inputs = tokens)
 │   ├── guide.json             derived: Manual GuideV2 (generated from tokens + DESIGN.md + assets)
@@ -189,9 +190,10 @@ The client deliverable: the brand as files that the client's people and agents w
 
 ```
 README.md             routing: what to read first, then task → file; the rules for working from the kit
-how-to-prompt.md      how the client's team briefs an agent with the kit
+how-to-prompt.md      how the client's team briefs an agent with the kit, with brief-template.md
 brand/
-  verbal/             positioning.md, voice-and-tone.md            ← 02-immersion/foundation.md
+  use.md              which rule wins, production vs exploration   ← 05-system/use.md
+  verbal/             positioning.md, audiences.md, voice-and-tone.md ← 02-immersion/foundation.md
   visual/             attitude.md, color.md, typography.md, layout.md, motion.md, motifs.md,
                       components.md, checklist.md, references.md   ← DESIGN.md (one file per ## section), distill.md
   decisions.md        every decision with its reason               ← protocol/decisions.md
@@ -204,7 +206,7 @@ kit.json              build record: status (draft | final), source hashes, lint,
 
 Each `brand/visual/` file holds the rules of its topic, a `## Values` table generated from the tokens, and `## Why` with the reason of every decision a rule cites.
 
-The `handover` skill builds the kit (`scripts/build-kit.py`). It is derived only: wiped and rebuilt on every run, never edited by hand. A draft build always succeeds and reports what is open; `--final` fails on a raw colour in guidance, a token name that does not exist, a cited decision that is not registered, a missing logo or `logo/usage.md`, guidance that names asset files the kit does not contain, or an open `_[…]_`. The zip is written only for a final kit whose kit-test gate has passed.
+The `handover` skill builds the kit (`scripts/build-kit.py`). It is derived only: wiped and rebuilt on every run, never edited by hand. A draft build always succeeds and reports what is open; `--final` fails on a raw colour in guidance, a token name that does not exist, a cited decision that is not registered, a missing logo, `logo/usage.md` or `05-system/use.md`, guidance that names asset files the kit does not contain, or an open `_[…]_`. The zip is written only for a final kit whose kit-test gate has passed.
 
 ## Kit test: `07-handover/kit-tests/`
 

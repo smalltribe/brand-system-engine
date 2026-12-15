@@ -10,7 +10,7 @@ For everyone who briefs an AI agent (Claude, Codex, Cursor, ChatGPT) on {{PROJEC
 ## Brief like this
 
 1. Start with: "Read `README.md` in the {{PROJECT}} brand kit and follow its routing."
-2. Say what you need, for whom, and where it will appear.
+2. Say what you need, for whom, and where it will appear: fill in `brief-template.md`. A good agent asks when a line is missing; answer rather than letting it guess.
 3. Ask for the sources: "List which kit files and rules you used, and what the kit did not answer."
 
 Examples:

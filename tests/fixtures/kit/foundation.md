@@ -7,6 +7,13 @@ The strategic foundation.
 - **For:** plant managers in mid-sized factories
 - **Acme is:** the maintenance planner that runs itself
 
+## Audiences
+
+| Audience | They already believe | They doubt | Where we meet them | What changes for them |
+|---|---|---|---|---|
+| Plant managers | Downtime is the cost that matters | That software understands their line | Website, launch mail | Lead with the outcome, no product tour |
+| Maintenance leads | Their plan is already good | That it saves them time | Onboarding mail, product | Lead with the first step |
+
 ## Brand core
 
 - **Promise:** no surprise downtime

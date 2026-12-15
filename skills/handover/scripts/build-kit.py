@@ -30,7 +30,7 @@ ASSETS = HERE.parent / "assets"
 KIT_TEST = HERE.parent.parent / "kit-test" / "scripts" / "kit-test.py"
 MAX_ASSET_BYTES = 5 * 1024 * 1024
 SOURCES = ["DESIGN.md", "05-system/tokens/tokens.json", "02-immersion/foundation.md",
-           "protocol/decisions.md", "02-immersion/references/distill.md"]
+           "protocol/decisions.md", "02-immersion/references/distill.md", "05-system/use.md"]
 
 _spec = importlib.util.spec_from_file_location("build_tokens", HERE / "build-tokens.py")
 bt = importlib.util.module_from_spec(_spec)
@@ -57,6 +57,7 @@ TOPICS = [
     ("checklist", "Checklist", "brand/visual/checklist.md", ("checklist",), ()),
 ]
 VOICE_WORDS = ("voice", "tone", "vocabulary", "approved", "messaging", "wording")
+AUDIENCE_WORDS = ("audience",)
 DROP_FOUNDATION = ("open question",)
 
 # Project paths that have a home in the kit.
@@ -66,6 +67,8 @@ REWRITE = [
     ("05-system/assets/", "assets/"),
     ("protocol/decisions.md", "brand/decisions.md"),
     ("02-immersion/foundation.md", "brand/verbal/positioning.md"),
+    ("05-system/use.md", "brand/use.md"),
+    ("01-discovery/questionnaire.md", "the client questionnaire"),
     ("02-immersion/references/distill.md", "brand/visual/references.md"),
 ]
 
@@ -249,12 +252,15 @@ def build(project, final=False):
 
     # --- verbal: foundation.md split into positioning and voice
     foundation = project / "02-immersion/foundation.md"
-    verbal = {"brand/verbal/positioning.md": [], "brand/verbal/voice-and-tone.md": []}
+    verbal = {"brand/verbal/positioning.md": [], "brand/verbal/voice-and-tone.md": [], "brand/verbal/audiences.md": []}
     if foundation.is_file():
         for title, body, _ in split_sections(foundation.read_text(encoding="utf-8")):
             if title is None or any(w in title.lower() for w in DROP_FOUNDATION) or not trim(body):
                 continue
-            target = "brand/verbal/voice-and-tone.md" if any(w in title.lower() for w in VOICE_WORDS) else "brand/verbal/positioning.md"
+            low = title.lower()
+            target = ("brand/verbal/audiences.md" if any(w in low for w in AUDIENCE_WORDS)
+                      else "brand/verbal/voice-and-tone.md" if any(w in low for w in VOICE_WORDS)
+                      else "brand/verbal/positioning.md")
             verbal[target].append(f"## {title}\n\n{trim(body)}")
     else:
         report["warnings"].append("02-immersion/foundation.md missing: the kit has no verbal guidance")
@@ -265,6 +271,9 @@ def build(project, final=False):
         kit_has.add("brand/decisions.md")
     if distill.is_file():
         kit_has.add("brand/visual/references.md")
+    use = project / "05-system/use.md"
+    if use.is_file():
+        kit_has.add("brand/use.md")
 
     def why_block(text):
         cited = sorted(set(DECISION_ID.findall(text)), key=lambda d: int(d[2:]))
@@ -280,13 +289,24 @@ def build(project, final=False):
         elif groups and tid in ("color", "typography"):
             report["warnings"].append(f"tokens.json has no {' / '.join(groups[:2])} tokens for {path}")
         files[path] = out + why_block(text) + "\n"
-    titles = {"brand/verbal/positioning.md": "Positioning", "brand/verbal/voice-and-tone.md": "Voice and tone"}
+    titles = {"brand/verbal/positioning.md": "Positioning", "brand/verbal/voice-and-tone.md": "Voice and tone",
+              "brand/verbal/audiences.md": "Audiences"}
     for path, parts in verbal.items():
         if parts:
             text = rewrite_paths("\n\n".join(parts), kit_has)
             files[path] = f"# {name}: {titles[path]}\n\n{text}{why_block(text)}\n"
     if distill.is_file():
         files["brand/visual/references.md"] = rewrite_paths(distill.read_text(encoding="utf-8"), kit_has)
+    if use.is_file():
+        body = "\n".join(l for l in use.read_text(encoding="utf-8").splitlines()
+                         if not l.startswith("# ") and not l.startswith("Ships in the brand kit"))
+        files["brand/use.md"] = f"# {name}: how the brand is used\n\n{rewrite_paths(trim(body), kit_has)}\n"
+        lint_source(use, "05-system/use.md", lambda t: True, tokens, decisions, report)
+    else:
+        report["errors" if final else "warnings"].append(
+            "05-system/use.md missing: which rule wins, what an agent makes alone, who the steward is")
+    if foundation.is_file() and not verbal["brand/verbal/audiences.md"]:
+        report["warnings"].append("02-immersion/foundation.md has no Audiences section: an agent cannot tell who the work is for")
     if decisions:
         rows = [f"| {d['id']} | {d['date']} | {d['decision']} | {d['why']} |" for d in decisions]
         files["brand/decisions.md"] = (
@@ -356,7 +376,9 @@ def build(project, final=False):
     logo_usage = "logo/usage.md" if any(rel == "logo/usage.md" for _, rel in binaries) else "logo/"
     routing = [r for r in (
         row("Any copy: headline, mail, post, UI text", "brand/verbal/voice-and-tone.md", "brand/verbal/positioning.md"),
-        row("What the brand stands for, who it is for", "brand/verbal/positioning.md"),
+        row("What the brand stands for", "brand/verbal/positioning.md"),
+        row("Who the work is for and in which moment", "brand/verbal/audiences.md"),
+        row("Two rules disagree; may I make this alone; who approves", "brand/use.md"),
         row("Anything with colour", "brand/visual/color.md"),
         row("Headlines, text styles, fonts", "brand/visual/typography.md"),
         row("A page, a section, spacing, radius", "brand/visual/layout.md"),
@@ -380,6 +402,7 @@ def build(project, final=False):
                     DRAFT_NOTE="" if status == "final" else "\n> Draft kit: some guidance is still open (marked `_[…]_`). Treat an open point as unanswered, not as freedom.\n")
     files["README.md"] = readme
     files["how-to-prompt.md"] = render("how-to-prompt.md", PROJECT=name, SLUG=slug)
+    files["brief-template.md"] = render("brief-template.md", PROJECT=name)
     skill_root = f"skill/{slug}-brand"
     for path in [p for p in files if p == "README.md" or p.startswith(("brand/", "tokens/"))]:
         files[f"{skill_root}/{path}"] = files[path]

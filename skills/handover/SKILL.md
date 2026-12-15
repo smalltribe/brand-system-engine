@@ -13,7 +13,9 @@ The kit is the deliverable: the brand as files that the client's people and agen
 |---|---|
 | `brand/visual/*.md` (attitude, color, typography, layout, motion, motifs, components, checklist) | `DESIGN.md`, one file per `##` section; `### Motion` becomes `motion.md` |
 | `## Values` table in each file, `tokens/` | `05-system/tokens/tokens.json` |
-| `brand/verbal/positioning.md`, `voice-and-tone.md` | `02-immersion/foundation.md` |
+| `brand/verbal/positioning.md`, `audiences.md`, `voice-and-tone.md` | `02-immersion/foundation.md` (Audiences come from the questionnaire) |
+| `brand/use.md` | `05-system/use.md`: which rule wins, what an agent makes alone, one-offs, steward |
+| `brief-template.md` | generated |
 | `brand/decisions.md`, `## Why` at the end of each file | `protocol/decisions.md`, by the `(D-###)` cited in a rule |
 | `brand/visual/references.md` | `02-immersion/references/distill.md` |
 | `logo/`, `assets/icons/`, `assets/motifs/`, `assets/fonts/` | `05-system/logo/` (incl. `usage.md`), `05-system/assets/` (files up to 5 MB) |

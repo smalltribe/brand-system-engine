@@ -363,6 +363,10 @@ cp "$FIX/DESIGN.md" "$K/DESIGN.md"
 cp "$FIX/tokens.json" "$K/05-system/tokens/tokens.json"
 cp "$FIX/foundation.md" "$K/02-immersion/foundation.md"
 cp "$FIX/decisions.md" "$K/protocol/decisions.md"
+grep -q '_\[' "$K/05-system/use.md" || fail "scaffold did not write the 05-system/use.md template"
+if python3 "$KIT_PY" "$K" --final >"$TMP/kit.out" 2>&1; then fail "--final passed with the scaffold's unfilled use.md"; fi
+grep -qF '05-system/use.md' "$TMP/kit.out" || fail "report does not name the open placeholders in use.md"
+cp "$FIX/use.md" "$K/05-system/use.md"
 echo '<svg xmlns="http://www.w3.org/2000/svg"/>' > "$K/05-system/logo/logo.svg"
 if python3 "$KIT_PY" "$K" --final >"$TMP/kit.out" 2>&1; then fail "--final passed with the scaffold's unfilled logo/usage.md"; fi
 grep -qF '05-system/logo/usage.md' "$TMP/kit.out" || fail "report does not name the open placeholders in logo/usage.md"
@@ -374,7 +378,7 @@ echo '<svg xmlns="http://www.w3.org/2000/svg"/>' > "$K/05-system/assets/motifs/h
 python3 "$KIT_PY" "$K" --final >"$TMP/kit.out" 2>&1 || { cat "$TMP/kit.out" >&2; fail "build-kit --final failed on the fixture"; }
 for f in README.md how-to-prompt.md kit.json brand/decisions.md brand/verbal/positioning.md brand/verbal/voice-and-tone.md \
          brand/visual/attitude.md brand/visual/color.md brand/visual/typography.md brand/visual/layout.md brand/visual/motion.md \
-         brand/visual/motifs.md brand/visual/checklist.md tokens/tokens.json tokens/tokens.css tokens/tailwind.css logo/logo.svg logo/usage.md assets/motifs/hatch.svg brand/visual/components.md \
+         brand/visual/motifs.md brand/visual/checklist.md tokens/tokens.json tokens/tokens.css tokens/tailwind.css logo/logo.svg logo/usage.md assets/motifs/hatch.svg brand/visual/components.md brand/use.md brand/verbal/audiences.md brief-template.md \
          "skill/$SLUG-brand/SKILL.md" "skill/$SLUG-brand/README.md" "skill/$SLUG-brand/brand/visual/color.md" "skill/$SLUG-brand/tokens/tokens.css"; do
   [ -s "$KIT/$f" ] || fail "kit misses $f"
 done
@@ -390,6 +394,10 @@ if grep -rnE '`(0[1-7]-[a-z]+|protocol)/' "$KIT/brand" "$KIT/README.md" >/dev/nu
 if grep -q 'log/2026' "$KIT/brand/decisions.md"; then fail "kit decisions.md leaks internal log links"; fi
 grep -q '`brand/visual/color.md`' "$KIT/README.md" || fail "README routing lacks the colour row"
 grep -q '`logo/usage.md`' "$KIT/README.md" || fail "README routing does not send logo work to logo/usage.md"
+grep -q '`brand/verbal/audiences.md`' "$KIT/README.md" && grep -q '| Two rules disagree.*`brand/use.md`' "$KIT/README.md" || fail "README routing lacks audiences or use"
+grep -q 'Plant managers' "$KIT/brand/verbal/audiences.md" || fail "audiences.md lacks the audience rows"
+grep -q 'Plant managers' "$KIT/brand/verbal/positioning.md" && fail "audience table also landed in positioning.md"
+grep -q '`logo/usage.md`' "$KIT/brand/use.md" && ! grep -q '05-system' "$KIT/brand/use.md" || fail "use.md paths not rewritten to kit paths"
 jcheck "$KIT/kit.json" 'not d["lint"]["warnings"]' "the complete fixture still produces warnings"
 python3 "$KIT_PY" "$K" --check >/dev/null || fail "build-kit --check fails right after a build"
 ok "build-kit --final: unfilled logo rules and missing motif files refused; then files, values tables, reasons, motion split, paths rewritten, routing, kit.json, --check"

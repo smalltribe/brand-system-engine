@@ -139,6 +139,7 @@ fi
 render "$TPL/build.md"        "$WEB/build.md"
 render "$TPL/handover.md"     07-handover/handover.md
 render "$TPL/logo-usage.md"   05-system/logo/usage.md
+render "$TPL/use.md"          05-system/use.md
 render "$TPL/decisions.md"    protocol/decisions.md
 render "$TPL/log-README.md"   protocol/log/README.md
 cp "$SKILL_DIR/scripts/hatch-extract.py" 05-system/exports/hatch-extract.py

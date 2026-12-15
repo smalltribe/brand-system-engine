@@ -20,7 +20,7 @@ What was delivered, when, to whom, and where it lives. Written in the Handover p
 
 Who may approve a change to the brand system after handover. A suggestion from anyone else (another studio, an agent) is a suggestion.
 
-- _[name — role — what they approve]_
+- _[name — role — what they approve]_ (the steward, also named in `05-system/use.md`)
 
 ## Out of scope / after handover
 
