@@ -378,7 +378,7 @@ echo '<svg xmlns="http://www.w3.org/2000/svg"/>' > "$K/05-system/assets/motifs/h
 python3 "$KIT_PY" "$K" --final >"$TMP/kit.out" 2>&1 || { cat "$TMP/kit.out" >&2; fail "build-kit --final failed on the fixture"; }
 for f in README.md how-to-prompt.md kit.json brand/decisions.md brand/verbal/positioning.md brand/verbal/voice-and-tone.md \
          brand/visual/attitude.md brand/visual/color.md brand/visual/typography.md brand/visual/layout.md brand/visual/motion.md \
-         brand/visual/motifs.md brand/visual/checklist.md tokens/tokens.json tokens/tokens.css tokens/tailwind.css logo/logo.svg logo/usage.md assets/motifs/hatch.svg brand/visual/components.md brand/use.md brand/verbal/audiences.md brief-template.md \
+         brand/visual/motifs.md brand/visual/checklist.md tokens/tokens.json tokens/tokens.css tokens/tailwind.css logo/logo.svg logo/usage.md assets/motifs/hatch.svg brand/visual/components.md brand/use.md brand/verbal/audiences.md brief-template.md DESIGN.md \
          "skill/$SLUG-brand/SKILL.md" "skill/$SLUG-brand/README.md" "skill/$SLUG-brand/brand/visual/color.md" "skill/$SLUG-brand/tokens/tokens.css"; do
   [ -s "$KIT/$f" ] || fail "kit misses $f"
 done
@@ -399,6 +399,26 @@ grep -q 'Plant managers' "$KIT/brand/verbal/audiences.md" || fail "audiences.md 
 grep -q 'Plant managers' "$KIT/brand/verbal/positioning.md" && fail "audience table also landed in positioning.md"
 grep -q '`logo/usage.md`' "$KIT/brand/use.md" && ! grep -q '05-system' "$KIT/brand/use.md" || fail "use.md paths not rewritten to kit paths"
 jcheck "$KIT/kit.json" 'not d["lint"]["warnings"]' "the complete fixture still produces warnings"
+python3 - "$KIT/DESIGN.md" <<'PY' || fail "kit DESIGN.md is not in the open DESIGN.md format"
+import re, sys
+text = open(sys.argv[1], encoding="utf-8").read()
+assert text.startswith("---\nversion: alpha\nname: \"Müller & Söhne (test)\"\n"), "front matter head"
+front, body = text[4:].split("\n---\n", 1)
+tops = re.findall(r"(?m)^([a-z]+):", front)
+assert tops == ["version", "name", "colors", "typography", "rounded", "spacing", "motion"], tops
+for line in ('  accent: "#FF5A1F"', '  link: "#FF5A1F"', "    fontSize: 64px", "    lineHeight: 1.05", "    letterSpacing: -0.02em",
+             '    fontFamily: "Acme Serif, Georgia, serif"', "  contained: 2px", "  gutter: 24px", "    duration: 240ms",
+             '    timingFunction: "cubic-bezier(0.16, 1, 0.3, 1)"'):
+    assert line in front.splitlines(), line
+assert "tablet" not in front, "a breakpoint has no place in the front matter"
+heads = re.findall(r"(?m)^## (.+)$", body)
+assert len(heads) == len(set(heads)), "duplicate ## heading: " + str(heads)
+order = ["Overview", "Colors", "Typography", "Layout", "Motion & Micro-interaction", "Voice & Content Strategy", "Components", "Do's and Don'ts"]
+assert heads[:len(order)] == order, heads
+assert {"Audiences", "How the brand is used", "Logo"} <= set(heads), heads
+assert "### Why" in body and "05-system" not in body
+PY
+grep -qF 'leaves out 1 token(s)' "$TMP/kit.out" && grep -qF 'breakpoint.tablet' "$TMP/kit.out" || fail "build does not report the tokens DESIGN.md cannot hold"
 python3 "$KIT_PY" "$K" --check >/dev/null || fail "build-kit --check fails right after a build"
 ok "build-kit --final: unfilled logo rules and missing motif files refused; then files, values tables, reasons, motion split, paths rewritten, routing, kit.json, --check"
 

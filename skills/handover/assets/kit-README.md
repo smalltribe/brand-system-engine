@@ -28,6 +28,7 @@ Read `{{FIRST}}` first, every time. Then read only what the task needs:
 - `brand/decisions.md`: every decision with its reason.
 - `tokens/`: `tokens.json` (the source, W3C DTCG), `tokens.css` (CSS variables), `tailwind.css` (Tailwind v4 theme).
 - `logo/`, `assets/`: final files.
+- `DESIGN.md`: the kit as one file in the open DESIGN.md format, for tools that read that format. In this folder, follow the routing above instead.
 - `how-to-prompt.md`, `brief-template.md`: how to brief an agent with this kit.
 - `skill/`: the kit as a Claude skill.
 - `kit.json`: build record.

@@ -16,6 +16,7 @@ The kit is the deliverable: the brand as files that the client's people and agen
 | `brand/verbal/positioning.md`, `audiences.md`, `voice-and-tone.md` | `02-immersion/foundation.md` (Audiences come from the questionnaire) |
 | `brand/use.md` | `05-system/use.md`: which rule wins, what an agent makes alone, one-offs, steward |
 | `brief-template.md` | generated |
+| `DESIGN.md` | the kit as one file in the open DESIGN.md format (tokens in front matter, fixed `##` sections), for tools that read it; the build names tokens the format cannot hold |
 | `brand/decisions.md`, `## Why` at the end of each file | `protocol/decisions.md`, by the `(D-###)` cited in a rule |
 | `brand/visual/references.md` | `02-immersion/references/distill.md` |
 | `logo/`, `assets/icons/`, `assets/motifs/`, `assets/fonts/` | `05-system/logo/` (incl. `usage.md`), `05-system/assets/` (files up to 5 MB) |

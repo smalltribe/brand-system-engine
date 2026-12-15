@@ -191,6 +191,7 @@ The client deliverable: the brand as files that the client's people and agents w
 ```
 README.md             routing: what to read first, then task → file; the rules for working from the kit
 how-to-prompt.md      how the client's team briefs an agent with the kit, with brief-template.md
+DESIGN.md             the kit as one file in the open DESIGN.md format, for tools that read it
 brand/
   use.md              which rule wins, production vs exploration   ← 05-system/use.md
   verbal/             positioning.md, audiences.md, voice-and-tone.md ← 02-immersion/foundation.md

@@ -159,6 +159,114 @@ def token_table(tokens, groups):
     return "\n".join(["| Token | CSS variable | Value | Note |", "|---|---|---|---|"] + rows)
 
 
+# The open DESIGN.md format (github.com/google-labs-code/design.md, version alpha):
+# tokens in YAML front matter, prose in fixed `##` sections. (kit file, heading) in the format's order,
+# then the kit's other guidance under headings the format keeps as they are.
+DESIGN_MD_SECTIONS = [
+    ("brand/visual/attitude.md", "Overview"), ("brand/visual/color.md", "Colors"),
+    ("brand/visual/typography.md", "Typography"), ("brand/visual/layout.md", "Layout"),
+    ("brand/visual/motion.md", "Motion & Micro-interaction"),
+    ("brand/verbal/voice-and-tone.md", "Voice & Content Strategy"),
+    ("brand/visual/components.md", "Components"), ("brand/visual/checklist.md", "Do's and Don'ts"),
+]
+DESIGN_MD_MORE = [("brand/visual/motifs.md", "Motifs and imagery"), ("brand/verbal/positioning.md", "Positioning"),
+                  ("brand/verbal/audiences.md", "Audiences"), ("brand/use.md", "How the brand is used")]
+DESIGN_MD_UNITS = ("px", "em", "rem")
+
+
+def design_md(name, tokens, files, logo_usage=None):
+    """The kit as one DESIGN.md file. Returns (text, [token names the format cannot hold])."""
+    left_out = []
+
+    def deref(v):
+        m = re.fullmatch(r"\{([^}]+)\}", v) if isinstance(v, str) else None
+        return deref(bt.resolve(tokens, m.group(1))[0]) if m else v
+
+    def dim(v, units=DESIGN_MD_UNITS):
+        v = deref(v)
+        if bt.is_dimension(v) and v["unit"] in units:
+            return f"{bt.fmt_num(v['value'])}{v['unit']}"
+        return None
+
+    def key(tok):
+        return bt.kebab("-".join(tok["path"][1:]) or tok["path"][0])
+
+    def q(s):
+        return json.dumps(str(s), ensure_ascii=False)
+
+    groups = {"colors": [], "typography": [], "rounded": [], "spacing": [], "motion": []}
+    for tname, tok in tokens.items():
+        value, ttype = bt.resolve(tokens, tname)
+        head = tok["path"][0]
+        if ttype == "color":
+            colour = value.get("hex") if isinstance(value, dict) else value
+            if isinstance(colour, str):
+                groups["colors"].append(f"  {key(tok)}: {q(colour)}")
+            else:
+                left_out.append(tname)
+        elif ttype == "typography" and isinstance(value, dict):
+            props = []
+            family = deref(value.get("fontFamily"))
+            if family:
+                props.append(f"    fontFamily: {q(', '.join(family) if isinstance(family, list) else family)}")
+            if dim(value.get("fontSize")):
+                props.append(f"    fontSize: {dim(value['fontSize'])}")
+            weight = deref(value.get("fontWeight"))
+            if isinstance(weight, (int, float)) and not isinstance(weight, bool):
+                props.append(f"    fontWeight: {bt.fmt_num(weight)}")
+            lh = deref(value.get("lineHeight"))
+            if isinstance(lh, (int, float)) and not isinstance(lh, bool):
+                props.append(f"    lineHeight: {bt.fmt_num(lh)}")
+            elif dim(lh):
+                props.append(f"    lineHeight: {dim(lh)}")
+            if dim(value.get("letterSpacing")):
+                props.append(f"    letterSpacing: {dim(value['letterSpacing'])}")
+            if props:
+                groups["typography"].append(f"  {key(tok)}:\n" + "\n".join(props))
+            else:
+                left_out.append(tname)
+        elif ttype == "dimension" and head in ("radius", "radii", "rounded"):
+            groups["rounded"].append(f"  {key(tok)}: {dim(value)}") if dim(value) else left_out.append(tname)
+        elif ttype == "dimension" and head in ("space", "spacing"):
+            groups["spacing"].append(f"  {key(tok)}: {dim(value)}") if dim(value) else left_out.append(tname)
+        elif ttype == "duration":
+            d = dim(value, ("ms",))
+            groups["motion"].append(f"  {key(tok)}:\n    duration: {d}") if d else left_out.append(tname)
+        elif ttype == "cubicBezier" and isinstance(value, list):
+            curve = "cubic-bezier(" + ", ".join(bt.fmt_num(n) for n in value) + ")"
+            groups["motion"].append(f"  {key(tok)}:\n    timingFunction: {q(curve)}")
+        elif ttype != "fontFamily":  # font families live inside the typography entries
+            left_out.append(tname)
+
+    front = ["---", "version: alpha", f"name: {q(name)}"]
+    for group, lines in groups.items():
+        if lines:
+            front += [f"{group}:"] + lines
+    front.append("---")
+
+    def section(path, heading):
+        if path not in files:
+            return None
+        body = files[path].split("\n", 1)[1] if files[path].startswith("# ") else files[path]
+        body = re.sub(r"(?m)^(#{2,5}) ", lambda m: m.group(1) + "# ", body)  # one `##` per section in this format
+        return f"## {heading}\n\n{trim(body)}"
+
+    parts = [s for s in (section(p, h) for p, h in DESIGN_MD_SECTIONS) if s]
+    known = {p for p, _ in DESIGN_MD_SECTIONS + DESIGN_MD_MORE}
+    more = DESIGN_MD_MORE + [(p, files[p].split("\n", 1)[0].split(": ", 1)[-1].lstrip("# "))
+                             for p in sorted(files) if p.startswith("brand/visual/") and p not in known
+                             and p != "brand/visual/references.md"]
+    parts += [s for s in (section(p, h) for p, h in more) if s]
+    if logo_usage:
+        body = re.sub(r"(?m)^(#{2,5}) ", lambda m: m.group(1) + "# ", logo_usage.split("\n", 1)[1] if logo_usage.startswith("# ") else logo_usage)
+        parts.append(f"## Logo\n\n{trim(body)}")
+    intro = (f"# {name}\n\nThe {name} brand kit as one file in the open DESIGN.md format, for tools that read it. "
+             "Generated from the kit; the kit folder is the full source, with `brand/decisions.md`, `logo/` and `assets/`. "
+             "The prose names tokens as `tokens/tokens.json` does (`color.accent`); the front matter lists the same "
+             "tokens under this format's keys (`colors.accent`).")
+    return "\n".join(front) + "\n\n" + intro + "\n\n" + "\n\n".join(parts) + "\n", left_out
+
+
 def lint_source(path, rel, included, tokens, decisions, report):
     """Scan the lines of a source file that end up in the kit."""
     groups = {t["path"][0] for t in tokens.values()}
@@ -403,6 +511,8 @@ def build(project, final=False):
     files["README.md"] = readme
     files["how-to-prompt.md"] = render("how-to-prompt.md", PROJECT=name, SLUG=slug)
     files["brief-template.md"] = render("brief-template.md", PROJECT=name)
+    files["DESIGN.md"], left_out = design_md(name, tokens, files, usage.read_text(encoding="utf-8") if usage.is_file() else None)
+    report["design_md_left_out"] = left_out
     skill_root = f"skill/{slug}-brand"
     for path in [p for p in files if p == "README.md" or p.startswith(("brand/", "tokens/"))]:
         files[f"{skill_root}/{path}"] = files[path]
@@ -482,6 +592,9 @@ def main():
     r = kit["report"]
     print(f"✓ {r['status']} kit → {out.relative_to(project)} ({len(kit['files']) + len(kit['binaries'])} files)")
     print(f"  rules with a recorded reason: {r['reasoned']}/{r['rules']}")
+    if r.get("design_md_left_out"):
+        print(f"  DESIGN.md front matter leaves out {len(r['design_md_left_out'])} token(s) the format has no place for "
+              f"(they stay in tokens/): {', '.join(r['design_md_left_out'])}")
     for label, key in (("error", "errors"), ("open", "open"), ("warning", "warnings")):
         for item in r[key]:
             print(f"  {label}: {item}")
