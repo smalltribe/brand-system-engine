@@ -12,6 +12,7 @@ smalltribe's branding process as Claude Code skills over a project folder: from 
 | `skills/capture` | `/capture <link>` · `/capture print` | Turns one touchpoint (Notion call, Figma comment round, mail, Slack, pasted notes) into a `protocol/log/` entry with verbatim quotes, feedback and decisions, updates `decisions.md` and `TODO.md`, sets phase gates on approvals, and prints the full protocol. |
 | `skills/brand-questionnaire` | `/brand-questionnaire` | Assembles a customised client questionnaire from the briefing (module-based question bank), delivers it as a self-contained HTML file or a Notion page, and ingests the answers into `01-discovery/questionnaire.md` plus a protocol entry. |
 | `skills/intake` | `/intake <notion url>` | Turns a discovery call — a Notion page, the files in `01-discovery/call/`, or pasted notes — into `01-discovery/briefing.md`, mirrors the gaps into `TODO.md`, writes a protocol entry and fills `project.json`. Runs headlessly; never asks. |
+| `skills/immersion` | `/immersion` | Fills `02-immersion/foundation.md` (positioning, brand core, values, voice, vocabulary, approved lines) from the briefing, the questionnaire, the protocol log, the content audit and the research. Every line ends with a source marker, nothing is invented, unknowns stay `_[…]_` and go to `TODO.md`; `check-foundation.py` reports per section what is filled, open and untraced. Runs headlessly; never asks. |
 | `skills/st-new-project` | `/st-new-project <name>` | Scaffolds the v2 project folder under `~/dev/clients` as a git repo (phase folders, protocol, templates), onboards the inputs including the website stack, extracts them into `DESIGN.md` and `tokens.json`, and bootstraps Framer when that is the stack. |
 | `skills/handover` | `/handover` | Builds the client's agentic brand kit from the folder: derives `tokens.css` and `tailwind.css` from `tokens.json`, splits `DESIGN.md` and `foundation.md` into one guidance file per topic with token values and the recorded reasons, adds the routing README, `how-to-prompt.md`, the decision register and a brand skill, lints it, and zips it once the kit test has passed. |
 | `skills/kit-test` | `/kit-test [task]` | Hands the kit to a fresh agent with no project context and a task nobody designed, scores the result mechanically, reviews it, traces every gap to the source file that has to change, sets the handover gate and records lessons for the next project. |
@@ -36,7 +37,7 @@ Six phases, each ending with a client gate, then the handover. The Protocol (fee
 | # | Phase | What happens | Skills |
 |---|---|---|---|
 | 1 | Discovery | Call, intake, briefing, proposal, questionnaire | `intake` ✓, `proposal` ✓, `brand-questionnaire` ✓ |
-| 2 | Immersion | Research, audit, references → strategic foundation | `st-new-project` (references distill, content harvest) ✓; research/foundation: planned |
+| 2 | Immersion | Research, audit, references → strategic foundation | `st-new-project` (references distill, content harvest) ✓; `immersion` (foundation) ✓; research: planned |
 | 3 | Exploration | Moodboards, territories, generator experiments | planned |
 | 4 | Direction | Real directions, one gets chosen | planned |
 | 5 | System | Logo, colour, type, motifs, tokens, `DESIGN.md`, generators; guide published to Manual | `st-new-project` (extract) ✓; `handover` (derived tokens, draft kit) ✓; Manual bridge: planned |
@@ -62,7 +63,7 @@ Projects are read from `~/dev/clients` (override with `--root` or `BRAND_ENGINE_
 bash tests/smoke.sh
 ```
 
-A dependency-free smoke test that runs in a few seconds (needs bash, python3, node, curl, git). It covers syntax (shell, Python, the engine, JSON), the scaffold for every stack with a tricky project name, the questionnaire pipeline (build, ingest, `--replace`, v1 refusal), the app API on a temporary root and port (create, read, PATCH, v1 read-only, the `when` guard on runs), the brand kit (token derivation and its staleness check, kit build from `tests/fixtures/kit`, every lint error, the kit-test scoring on a clean and a broken run, the gate and the zip that depends on it) and a guard against v1 paths. It never calls Claude: the server gets a fake `claude` on its PATH.
+A dependency-free smoke test that runs in a few seconds (needs bash, python3, node, curl, git). It covers syntax (shell, Python, the engine, JSON), the scaffold for every stack with a tricky project name, the questionnaire pipeline (build, ingest, `--replace`, v1 refusal), the app API on a temporary root and port (create, read, PATCH, v1 read-only, the `when` guard on runs, the foundation and handover steps), the foundation check (template, traced fixture, untraced line, missing source, broken structure), the brand kit (token derivation and its staleness check, kit build from `tests/fixtures/kit`, every lint error, the kit-test scoring on a clean and a broken run, the gate and the zip that depends on it) and a guard against v1 paths. It never calls Claude: the server gets a fake `claude` on its PATH.
 
 ## Install
 
@@ -99,6 +100,9 @@ skills/
     scripts/                 kit-test.py (list, prepare, score, save, gate)
     assets/                  tasks.json (the task bank, by module)
     references/              lessons.md (what earlier kits got wrong; read by handover)
+  immersion/
+    SKILL.md                 read → fill → check → mirror gaps → log → project.json
+    scripts/                 check-foundation.py (per section: filled, open, untraced; --strict, --json)
   intake/
     SKILL.md                 collect (Notion / intake/ / prompt) → normalise → mirror gaps → summary → project.json
     references/              briefing-map.md, notion-sources.md

@@ -75,7 +75,8 @@ This is the contract every skill reads and writes. A client project is one git r
 4. **Verbatim stays verbatim.** Client quotes are copied exactly and marked as quotes, with the source linked. Summaries never replace them.
 5. **Phases are append-only in spirit.** Earlier phases are not rewritten after their gate. A later change is a new protocol entry plus an edit, so the history stays readable.
 6. **Nothing only in chat.** Anything decided or learned in a session ends up in a canonical file or the protocol before the session ends.
-7. **Rules carry their reason.** A rule in `DESIGN.md` or `foundation.md` ends with the decision behind it, `(D-###)`. The kit prints that decision's reason under the rule, so people and agents can decide cases the rule does not cover.
+7. **Foundation lines carry their source.** Every filled bullet and table row in `foundation.md` ends with `<!-- src: path[ § section][; path] -->` (paths relative to the project folder) or a registered `(D-###)`. `immersion` → `scripts/check-foundation.py` reports lines without one; the kit build strips the comments.
+8. **Rules carry their reason.** A rule in `DESIGN.md` or `foundation.md` ends with the decision behind it, `(D-###)`. The kit prints that decision's reason under the rule, so people and agents can decide cases the rule does not cover.
 
 ## Protocol
 
@@ -169,7 +170,8 @@ The printout concatenates, in phase order, each phase's canonical files, then `d
 | `01-discovery/briefing.md` | `intake` | exists (writes to `brand/briefing.md`, move needed) |
 | `01-discovery/proposal.md` | `proposal` | exists (writes to `proposal/proposal.md`, move needed) |
 | `01-discovery/questionnaire.md` | `brand-questionnaire` | exists (writes to `brand/questionnaire.md`, move needed) |
-| `02-immersion/foundation.md`, `research/`, `audit/` | `immersion` | new |
+| `02-immersion/foundation.md` | `immersion` (`scripts/check-foundation.py`) | exists |
+| `02-immersion/research/`, `audit/` | `immersion` (`audit/content/` from `st-new-project` content harvest) | new: written by hand for now |
 | `02-immersion/references/distill.md` | `immersion` (from `st-new-project` style-distill) | split out |
 | `03-exploration/territories.md` | `exploration` | new |
 | `04-direction/directions.md` | `direction` | new |

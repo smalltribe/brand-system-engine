@@ -4,7 +4,7 @@ The strategic foundation.
 
 ## Positioning
 
-- **For:** plant managers in mid-sized factories
+- **For:** plant managers in mid-sized factories <!-- src: 01-discovery/briefing.md § Audience -->
 - **Acme is:** the maintenance planner that runs itself
 
 ## Brand core
@@ -23,7 +23,7 @@ The strategic foundation.
 
 | Use | Not | Why |
 |---|---|---|
-| downtime | outage | The client's customers say downtime (D-003) |
+| downtime | outage | The client's customers say downtime (D-003) <!-- src: protocol/log/2026-11-09-call-voice.md --> |
 | plan | optimise | Too vague |
 
 ## Open questions

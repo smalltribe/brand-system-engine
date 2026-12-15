@@ -230,11 +230,20 @@
         {
           "id": "foundation",
           "title": "Foundation",
-          "summary": "Positioning, brand core, values and voice: the document the Immersion gate reviews.",
+          "summary": "Positioning, brand core, values, voice and vocabulary, every line with its source: the document the Immersion gate reviews.",
           "inputs": [],
-          "actions": [],
+          "actions": [
+            {
+              "id": "fill-foundation",
+              "label": "Fill foundation",
+              "timeoutMin": 30,
+              "prompt": "Load the `immersion` skill and follow it for the project \"{{project.name}}\" (slug: {{project.slug}}).\n\nSources for this run, all already in the project folder: `protocol/decisions.md`, `protocol/log/`, `01-discovery/questionnaire.md`, `01-discovery/briefing.md`, `02-immersion/research/`, `02-immersion/audit/`. Use every one that exists; ignore the ones that do not.\n\nWrite these files:\n- `02-immersion/foundation.md` — filled in place in the template's sections, every filled line ending with its source marker (`<!-- src: path -->` or a registered `(D-###)`). Nothing invented: what the sources do not say stays `_[…]_`.\n- `TODO.md` — every open placeholder and open question mirrored in place.\n- `protocol/log/{{today}}-internal-foundation.md` — the protocol entry for this run.\n\nThen run `python3 {{skillsDir}}/immersion/scripts/check-foundation.py . --strict` and fix the foundation until it exits 0.\n\nIn `project.json`, leave `phases` alone: the engine sets the step status when this run ends. Do not ask questions; where information is missing, write an open point in `TODO.md`. Work only inside this project folder: run the skill's scripts from their absolute paths above and write only here."
+            }
+          ],
           "output": "02-immersion/foundation.md",
-          "needs": [],
+          "needs": [
+            "01-discovery/briefing.md"
+          ],
           "doneBy": "approve"
         }
       ]
@@ -335,9 +344,40 @@
     {
       "id": "handover",
       "title": "Handover",
-      "summary": "Digital guideline, client brand kit, agent-ready design.md.",
+      "summary": "Agentic brand kit, tested with a fresh agent, digital guideline, delivery.",
       "gate": "Delivered",
       "steps": [
+        {
+          "id": "kit",
+          "title": "Brand kit",
+          "summary": "The client's brand kit, derived from DESIGN.md, the tokens and the foundation. kit.json is its build record: status, lint, tested.",
+          "inputs": [],
+          "actions": [
+            {
+              "id": "build-kit",
+              "label": "Build draft kit",
+              "timeoutMin": 30,
+              "output": "07-handover/{{project.slug}}-brand-kit/kit.json",
+              "prompt": "Load the `handover` skill and follow it up to and including the build step for the project \"{{project.name}}\" (slug: {{project.slug}}): derive the token files, then build a draft kit with `python3 {{skillsDir}}/handover/scripts/build-kit.py .`. Do not pass `--final` or `--zip`, do not run the kit test, and do not change `DESIGN.md`, `02-immersion/foundation.md` or `05-system/tokens/tokens.json`.\n\nWrite these files:\n- `05-system/tokens/tokens.css`, `05-system/tokens/tailwind.css` and `07-handover/{{project.slug}}-brand-kit/` — written by the skill's scripts, never by hand.\n- `TODO.md` — every error, open placeholder and warning the build reports, each with the source file that has to change.\n\nIn `project.json`, leave `phases` alone: the engine sets the step status when this run ends. Do not ask questions; where information is missing, write an open point in `TODO.md`. Work only inside this project folder: run the skill's scripts from their absolute paths above and write only here."
+            }
+          ],
+          "output": "07-handover/{{project.slug}}-brand-kit/kit.json",
+          "needs": [
+            "DESIGN.md",
+            "05-system/tokens/tokens.json"
+          ],
+          "doneBy": "approve"
+        },
+        {
+          "id": "kit-test",
+          "title": "Kit test",
+          "summary": "A fresh agent builds from the kit alone; kit-test.md holds the gate status and every run. Run `/kit-test` in Claude Code.",
+          "inputs": [],
+          "actions": [],
+          "output": "07-handover/kit-test.md",
+          "needs": [],
+          "doneBy": "approve"
+        },
         {
           "id": "handover",
           "title": "Handover",

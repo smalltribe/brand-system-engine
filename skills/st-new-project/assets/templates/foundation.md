@@ -1,6 +1,6 @@
 # {{PROJECT}} — foundation
 
-The strategic foundation distilled from Discovery and Immersion, and the document the Immersion gate reviews. Every point traces to `01-discovery/briefing.md`, `02-immersion/research/`, `02-immersion/audit/` or a client quote; unknowns stay as _[…]_ and go to `TODO.md`.
+The strategic foundation distilled from Discovery and Immersion, and the document the Immersion gate reviews. Filled by the `immersion` skill. Every filled line ends with its source, `<!-- src: path -->` or a registered `(D-###)`; unknowns stay as _[…]_ and go to `TODO.md`.
 
 ## Positioning
 

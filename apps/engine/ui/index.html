@@ -249,7 +249,7 @@
     ['direction', '04', 'Direction', [['04-direction/directions.md', 'Directions']]],
     ['system', '05', 'System', [['DESIGN.md', 'DESIGN.md'], ['05-system/tokens/tokens.json', 'Tokens']]],
     ['expression', '06', 'Expression', [['06-expression/website/build.md', 'Website']]],
-    ['handover', '07', 'Handover', [['07-handover/handover.md', 'Handover']]]
+    ['handover', '07', 'Handover', [['07-handover/{{slug}}-brand-kit/kit.json', 'Brand kit'], ['07-handover/kit-test.md', 'Kit test'], ['07-handover/handover.md', 'Handover']]]
   ];
   var $ = function (id) { return document.getElementById(id); };
   var state = { slug: null, file: null };
@@ -278,7 +278,7 @@
       var files = r[0].files || {}, phases = (r[0].project && r[0].project.phases) || {};
       var has = function (f) { return files[f[0]] && files[f[0]].exists; };
       groups = PHASES.map(function (ph) {
-        return { id: ph[0], n: ph[1], name: ph[2], status: (phases[ph[0]] && phases[ph[0]].status) || 'todo', files: ph[3].filter(has) };
+        return { id: ph[0], n: ph[1], name: ph[2], status: (phases[ph[0]] && phases[ph[0]].status) || 'todo', files: ph[3].map(function (f) { return [f[0].replace('{{slug}}', state.slug), f[1]]; }).filter(has) };
       });
       var proto = has(['protocol/decisions.md']) ? [['protocol/decisions.md', 'Decisions']] : [];
       (r[1] || []).filter(function (l) { return /\.md$/.test(l.name) && l.name !== 'README.md'; }).reverse()
