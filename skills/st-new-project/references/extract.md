@@ -49,7 +49,7 @@ W3C Design Tokens (DTCG) format: groups nest, each token has `$value` and `$type
 }
 ```
 
-Leave a value out rather than guessing it; list the missing token in `TODO.md`. `tokens.css` and `tailwind.css` in `05-system/tokens/` are derived from this file and are regenerated, never hand-edited.
+Leave a value out rather than guessing it; list the missing token in `TODO.md`. `tokens.css` and `tailwind.css` in `05-system/tokens/` are derived from this file and are regenerated, never hand-edited: run `python3 ~/dev/brand-system-engine/skills/handover/scripts/build-tokens.py <project>` after every change to `tokens.json`. It also validates the file (unknown or circular references, missing `$type`).
 
 ## Decisions the source cannot make (ask before finalising)
 

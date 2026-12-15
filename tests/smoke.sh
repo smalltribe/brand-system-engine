@@ -330,7 +330,216 @@ jcheck "$TMP/body.json" '"stack.website" in d["error"]' "run rejection is not ab
 ok "POST /run Framer bootstrap on a nextjs project → 400 (stack.website)"
 
 # ---------------------------------------------------------------------------
-# 5. v1 path guard
+# 5. Brand kit: derived tokens, kit build and lint, kit test, gate, zip
+# ---------------------------------------------------------------------------
+
+FIX="$REPO/tests/fixtures/kit"
+TOKENS_PY="$REPO/skills/handover/scripts/build-tokens.py"
+KIT_PY="$REPO/skills/handover/scripts/build-kit.py"
+KT_PY="$REPO/skills/kit-test/scripts/kit-test.py"
+
+mkdir -p "$TMP/tok"
+cp "$FIX/tokens.json" "$TMP/tok/tokens.json"
+python3 "$TOKENS_PY" "$TMP/tok/tokens.json" >/dev/null || fail "build-tokens failed on the fixture"
+grep -q -- '--color-accent: #FF5A1F;' "$TMP/tok/tokens.css" || fail "tokens.css lacks --color-accent"
+grep -q -- '--color-link: var(--color-accent);' "$TMP/tok/tokens.css" || fail "tokens.css does not keep the reference as var()"
+grep -q -- '--typography-display-h1-font-size: 64px;' "$TMP/tok/tokens.css" || fail "tokens.css does not flatten the typography composite"
+grep -q -- '--text-display-h1--line-height: 1.05;' "$TMP/tok/tailwind.css" || fail "tailwind.css lacks the text theme variable"
+grep -q -- '--ease-out: cubic-bezier(0.16, 1, 0.3, 1);' "$TMP/tok/tailwind.css" || fail "tailwind.css lacks the ease theme variable"
+python3 "$TOKENS_PY" "$TMP/tok/tokens.json" --check >/dev/null || fail "build-tokens --check fails right after a build"
+echo '/* hand edit */' >> "$TMP/tok/tokens.css"
+if python3 "$TOKENS_PY" "$TMP/tok/tokens.json" --check >/dev/null 2>&1; then fail "build-tokens --check accepted a hand-edited tokens.css"; fi
+printf '{ "color": { "$type": "color", "a": { "$value": "{color.nope}" } } }\n' > "$TMP/tok/bad.json"
+if python3 "$TOKENS_PY" "$TMP/tok/bad.json" --out "$TMP/tok/bad" >/dev/null 2>&1; then fail "build-tokens accepted an unknown reference"; fi
+printf '{ "color": { "a": { "$value": "#fff" } } }\n' > "$TMP/tok/bad.json"
+if python3 "$TOKENS_PY" "$TMP/tok/bad.json" --out "$TMP/tok/bad" >/dev/null 2>&1; then fail "build-tokens accepted a token without \$type"; fi
+ok "build-tokens: css + tailwind from the fixture, --check catches a hand edit, invalid tokens refused"
+
+K="$TMP/kit-project"
+cp -R "$TMP/scaffold-webflow/Müller & Söhne (test)" "$K"
+KIT="$K/07-handover/$SLUG-brand-kit"
+if python3 "$KIT_PY" "$K" >/dev/null 2>&1; then fail "build-kit built a kit without tokens.json"; fi
+cp "$FIX/DESIGN.md" "$K/DESIGN.md"
+cp "$FIX/tokens.json" "$K/05-system/tokens/tokens.json"
+cp "$FIX/foundation.md" "$K/02-immersion/foundation.md"
+cp "$FIX/decisions.md" "$K/protocol/decisions.md"
+grep -q '_\[' "$K/05-system/use.md" || fail "scaffold did not write the 05-system/use.md template"
+if python3 "$KIT_PY" "$K" --final >"$TMP/kit.out" 2>&1; then fail "--final passed with the scaffold's unfilled use.md"; fi
+grep -qF '05-system/use.md' "$TMP/kit.out" || fail "report does not name the open placeholders in use.md"
+cp "$FIX/use.md" "$K/05-system/use.md"
+echo '<svg xmlns="http://www.w3.org/2000/svg"/>' > "$K/05-system/logo/logo.svg"
+if python3 "$KIT_PY" "$K" --final >"$TMP/kit.out" 2>&1; then fail "--final passed with the scaffold's unfilled logo/usage.md"; fi
+grep -qF '05-system/logo/usage.md' "$TMP/kit.out" || fail "report does not name the open placeholders in logo/usage.md"
+cp "$FIX/logo-usage.md" "$K/05-system/logo/usage.md"
+if python3 "$KIT_PY" "$K" --final >"$TMP/kit.out" 2>&1; then fail "--final passed although guidance names motif files the kit lacks"; fi
+grep -qF 'points at `assets/motifs/`, which has no files in the kit' "$TMP/kit.out" || { cat "$TMP/kit.out" >&2; fail "report does not flag the missing motif files"; }
+echo '<svg xmlns="http://www.w3.org/2000/svg"/>' > "$K/05-system/assets/motifs/hatch.svg"
+
+python3 "$KIT_PY" "$K" --final >"$TMP/kit.out" 2>&1 || { cat "$TMP/kit.out" >&2; fail "build-kit --final failed on the fixture"; }
+for f in README.md how-to-prompt.md kit.json brand/decisions.md brand/verbal/positioning.md brand/verbal/voice-and-tone.md \
+         brand/visual/attitude.md brand/visual/color.md brand/visual/typography.md brand/visual/layout.md brand/visual/motion.md \
+         brand/visual/motifs.md brand/visual/checklist.md tokens/tokens.json tokens/tokens.css tokens/tailwind.css logo/logo.svg logo/usage.md assets/motifs/hatch.svg brand/visual/components.md brand/use.md brand/verbal/audiences.md brief-template.md DESIGN.md \
+         "skill/$SLUG-brand/SKILL.md" "skill/$SLUG-brand/README.md" "skill/$SLUG-brand/brand/visual/color.md" "skill/$SLUG-brand/tokens/tokens.css"; do
+  [ -s "$KIT/$f" ] || fail "kit misses $f"
+done
+jcheck "$KIT/kit.json" 'd["status"] == "final" and d["tested"] is False and not d["lint"]["errors"] and not d["lint"]["open"] and d["lint"]["rules_with_reason"] == 2 and "DESIGN.md" in d["sources"]' \
+  "kit.json: status, tested, lint or sources wrong"
+grep -q -- '| `color.accent` | `--color-accent` | #FF5A1F |' "$KIT/brand/visual/color.md" || fail "color.md lacks the generated values table"
+grep -q 'D-001.*Why: As a fill it drowned the figures' "$KIT/brand/visual/color.md" || fail "color.md lacks the reason of the cited decision"
+grep -q 'motion.ease-out' "$KIT/brand/visual/motion.md" || fail "### Motion was not split out into motion.md"
+if grep -q 'motion.ease-out' "$KIT/brand/visual/layout.md"; then fail "### Motion is still in layout.md"; fi
+if grep -q 'Open questions' "$KIT/brand/verbal/positioning.md" "$KIT/brand/verbal/voice-and-tone.md"; then fail "foundation's open questions leaked into the kit"; fi
+grep -q 'assets/motifs/' "$KIT/brand/visual/motifs.md" || fail "project path not rewritten to its kit path"
+if grep -rnE '`(0[1-7]-[a-z]+|protocol)/' "$KIT/brand" "$KIT/README.md" >/dev/null; then fail "kit guidance still points at project paths"; fi
+if grep -q 'log/2026' "$KIT/brand/decisions.md"; then fail "kit decisions.md leaks internal log links"; fi
+grep -q '`brand/visual/color.md`' "$KIT/README.md" || fail "README routing lacks the colour row"
+grep -q '`logo/usage.md`' "$KIT/README.md" || fail "README routing does not send logo work to logo/usage.md"
+grep -q '`brand/verbal/audiences.md`' "$KIT/README.md" && grep -q '| Two rules disagree.*`brand/use.md`' "$KIT/README.md" || fail "README routing lacks audiences or use"
+grep -q 'Plant managers' "$KIT/brand/verbal/audiences.md" || fail "audiences.md lacks the audience rows"
+grep -q 'Plant managers' "$KIT/brand/verbal/positioning.md" && fail "audience table also landed in positioning.md"
+grep -q '`logo/usage.md`' "$KIT/brand/use.md" && ! grep -q '05-system' "$KIT/brand/use.md" || fail "use.md paths not rewritten to kit paths"
+jcheck "$KIT/kit.json" 'not d["lint"]["warnings"]' "the complete fixture still produces warnings"
+python3 - "$KIT/DESIGN.md" <<'PY' || fail "kit DESIGN.md is not in the open DESIGN.md format"
+import re, sys
+text = open(sys.argv[1], encoding="utf-8").read()
+import json; lines = text.split("\n"); assert lines[:2] == ["---", "version: alpha"] and "Söhne" in json.loads(lines[2].split(": ", 1)[1]), "front matter head"
+front, body = text[4:].split("\n---\n", 1)
+tops = re.findall(r"(?m)^([a-z]+):", front)
+assert tops == ["version", "name", "colors", "typography", "rounded", "spacing", "motion"], tops
+for line in ('  accent: "#FF5A1F"', '  link: "#FF5A1F"', "    fontSize: 64px", "    lineHeight: 1.05", "    letterSpacing: -0.02em",
+             '    fontFamily: "Acme Serif, Georgia, serif"', "  contained: 2px", "  gutter: 24px", "    duration: 240ms",
+             '    timingFunction: "cubic-bezier(0.16, 1, 0.3, 1)"'):
+    assert line in front.splitlines(), line
+assert "tablet" not in front, "a breakpoint has no place in the front matter"
+heads = re.findall(r"(?m)^## (.+)$", body)
+assert len(heads) == len(set(heads)), "duplicate ## heading: " + str(heads)
+order = ["Overview", "Colors", "Typography", "Layout", "Motion & Micro-interaction", "Voice & Content Strategy", "Components", "Do's and Don'ts"]
+assert heads[:len(order)] == order, heads
+assert {"Audiences", "How the brand is used", "Logo"} <= set(heads), heads
+assert "### Why" in body and "05-system" not in body
+PY
+grep -qF 'leaves out 1 token(s)' "$TMP/kit.out" && grep -qF 'breakpoint.tablet' "$TMP/kit.out" || fail "build does not report the tokens DESIGN.md cannot hold"
+python3 "$KIT_PY" "$K" --check >/dev/null || fail "build-kit --check fails right after a build"
+ok "build-kit --final: unfilled logo rules and missing motif files refused; then files, values tables, reasons, motion split, paths rewritten, routing, kit.json, --check"
+
+# lint_case NAME FILE LINE EXPECTED-TEXT [HEADING]: add LINE to FILE (at the end, or right under HEADING),
+# expect --final to fail with EXPECTED-TEXT, restore.
+lint_case() {
+  local name="$1" file="$2" line="$3" want="$4" under="${5:-}"
+  cp "$K/$file" "$TMP/lint.orig"
+  if [ -n "$under" ]; then
+    awk -v h="$under" -v l="$line" '{ print } $0 == h { print ""; print l }' "$TMP/lint.orig" > "$K/$file"
+  else
+    printf '\n%s\n' "$line" >> "$K/$file"
+  fi
+  if python3 "$KIT_PY" "$K" --final >"$TMP/lint.out" 2>&1; then cat "$TMP/lint.out" >&2; fail "lint ($name): --final passed"; fi
+  grep -qF -- "$want" "$TMP/lint.out" || { cat "$TMP/lint.out" >&2; fail "lint ($name): report lacks '$want'"; }
+  python3 "$KIT_PY" "$K" >/dev/null 2>&1 || fail "lint ($name): the draft build failed"
+  jcheck "$KIT/kit.json" 'd["status"] == "draft"' "lint ($name): kit not marked draft"
+  cp "$TMP/lint.orig" "$K/$file"
+}
+lint_case "raw colour"       DESIGN.md '- Hover uses #FF0000.' 'raw colour #FF0000'
+lint_case "unknown token"    DESIGN.md '- Use `color.nope` for links.' 'names token `color.nope`'
+lint_case "unknown decision" DESIGN.md '- Square bands (D-999).' 'cites D-999'
+lint_case "placeholder"      DESIGN.md '- _[hover state]_' 'placeholder _[hover state]_'
+lint_case "placeholder in foundation" 02-immersion/foundation.md '- _[tagline]_' '02-immersion/foundation.md' '## Voice'
+python3 "$KIT_PY" "$K" --final >/dev/null 2>&1 || fail "build-kit --final fails after the sources were restored"
+ok "build-kit lint: raw colour, unknown token, unknown decision, open placeholder → no final kit, draft still builds"
+
+mkdir -p "$TMP/foreign/07-handover/$SLUG-brand-kit" "$TMP/foreign/05-system/tokens"
+cp "$K/project.json" "$TMP/foreign/project.json"
+cp "$K/DESIGN.md" "$TMP/foreign/DESIGN.md"
+cp "$FIX/tokens.json" "$TMP/foreign/05-system/tokens/"
+echo "hand-made" > "$TMP/foreign/07-handover/$SLUG-brand-kit/notes.md"
+if python3 "$KIT_PY" "$TMP/foreign" >/dev/null 2>&1; then fail "build-kit replaced a folder that is not a built kit"; fi
+[ -f "$TMP/foreign/07-handover/$SLUG-brand-kit/notes.md" ] || fail "build-kit deleted a hand-made folder"
+ok "build-kit refuses to replace a folder without kit.json"
+
+if python3 "$KIT_PY" "$K" --final --zip >/dev/null 2>&1; then fail "--zip succeeded with the kit-test gate open"; fi
+[ ! -e "$K/07-handover/$SLUG-brand-kit.zip" ] || fail "a zip was written with the gate open"
+if python3 "$KT_PY" gate "$K" >/dev/null 2>&1; then fail "kit-test gate passed without a run"; fi
+ok "zip and gate refuse an untested kit"
+
+RUN="$(python3 "$KT_PY" prepare "$K" --task page-404)" || fail "kit-test prepare failed"
+[ -f "$RUN/BRIEF.md" ] && [ -f "$RUN/kit/README.md" ] && [ -d "$RUN/out" ] || fail "run folder incomplete"
+[ ! -e "$RUN/kit/skill" ] && [ ! -e "$RUN/kit/kit.json" ] || fail "run kit copy carries skill/ or kit.json"
+case "$RUN" in "$K"/*) fail "run folder is inside the project";; esac
+cat > "$RUN/out/index.html" <<'HTML'
+<!doctype html><html><head><link rel="stylesheet" href="../kit/tokens/tokens.css"><style>
+body { background: var(--color-paper); color: #111111; font-family: "Comic Sans", sans-serif; transition: opacity 300ms; }
+h1 { color: var(--color-brand); background: rgb(255, 0, 0); }
+</style></head><body><h1>Outage at Acme</h1><p>We optimise.</p></body></html>
+HTML
+cat > "$RUN/out/trace.json" <<'JSON'
+{ "files_read": ["brand/visual/color.md", "brand/visual/nope.md"],
+  "choices": [ { "what": "hover lift", "source": null, "invented": true }, { "what": "x", "source": "somewhere", "invented": false },
+               { "what": "one action back to the start page", "source": "BRIEF.md § Task", "invented": false } ],
+  "missing": ["What does a 404 sound like?"] }
+JSON
+python3 "$KT_PY" score "$RUN" >/dev/null || fail "kit-test score failed"
+jcheck "$RUN/score.json" 'all(k in d["violations"] for k in ("raw-colour", "unknown-var", "raw-font", "raw-duration", "avoided-word", "bad-source", "routing-skipped")) and len(d["violations"]["raw-colour"]) == 2 and len(d["violations"]["avoided-word"]) == 2 and len(d["violations"]["bad-source"]) == 2 and d["invented"] == 1 and d["unanswered"] == 1' \
+  "score.json misses a violation class on the broken run"
+if python3 "$KT_PY" score "$RUN" --gate >/dev/null 2>&1; then fail "score --gate passed a broken run"; fi
+if python3 "$KT_PY" save "$RUN" "$K" --gaps 2 >/dev/null 2>&1; then fail "save accepted a run without report.md"; fi
+echo "# page-404: gaps" > "$RUN/report.md"
+python3 "$KT_PY" save "$RUN" "$K" --gaps 2 >/dev/null || fail "kit-test save failed"
+jcheck "$K/07-handover/kit-tests/runs.json" 'len(d) == 1 and d[0]["verdict"] == "gaps" and d[0]["gaps"] == 2' "runs.json: broken run not recorded as gaps"
+rm -rf "$RUN"
+ok "kit-test: broken run → every violation class found, --gate fails, saved as gaps"
+
+# good_run TASK: a clean run of one task, saved with zero gaps.
+good_run() {
+  local run; run="$(python3 "$KT_PY" prepare "$K" --task "$1")" || fail "prepare $1 failed"
+  python3 - "$run" <<'PY' || fail "could not write the clean run for $1"
+import json, pathlib, sys
+run = pathlib.Path(sys.argv[1]); meta = json.load(open(run / "run.json"))
+page = ('<!doctype html><html><head><link rel="stylesheet" href="../kit/tokens/tokens.css"><style>'
+        'body { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-body), sans-serif; '
+        'transition: opacity var(--motion-duration-state) var(--motion-ease-out); }</style></head><body><h1>No surprise downtime</h1></body></html>')
+text = page if meta["deliverable"].endswith(".html") else "Subject: Plan your downtime\n"
+(run / "out" / meta["deliverable"]).write_text(text, encoding="utf-8")
+json.dump({"files_read": ["README.md", "brand/visual/attitude.md", "brand/visual/color.md"],
+           "choices": [{"what": "Paper canvas", "source": "brand/visual/color.md § Colour", "invented": False}], "missing": []},
+          open(run / "out" / "trace.json", "w"))
+PY
+  python3 "$KT_PY" score "$run" --gate >/dev/null || fail "score --gate failed on the clean run of $1"
+  echo "# $1: pass" > "$run/report.md"
+  python3 "$KT_PY" save "$run" "$K" --gaps 0 >/dev/null || fail "save failed for $1"
+  rm -rf "$run"
+}
+TASKS="$(python3 "$KT_PY" list "$K" | awk 'NR > 1 { print $1 }')"
+[ "$(echo "$TASKS" | wc -w | tr -d ' ')" -ge 2 ] || fail "kit-test list shows fewer than two applicable tasks"
+first=1
+for t in $TASKS; do
+  good_run "$t"
+  if [ "$first" = 1 ]; then
+    if python3 "$KT_PY" gate "$K" >/dev/null 2>&1; then fail "gate passed with tasks still not run"; fi
+    first=0
+  fi
+done
+python3 "$KT_PY" gate "$K" >/dev/null || fail "gate still open after a clean run of every task"
+grep -q '^\*\*Gate:\*\* passed' "$K/07-handover/kit-test.md" || fail "kit-test.md does not show the gate as passed"
+python3 "$KIT_PY" "$K" --final --zip >/dev/null 2>&1 || fail "--zip failed with the gate passed"
+[ -s "$K/07-handover/$SLUG-brand-kit.zip" ] || fail "zip missing"
+jcheck "$KIT/kit.json" 'd["tested"] is True' "kit.json not marked tested"
+python3 - "$K/07-handover/$SLUG-brand-kit.zip" "$SLUG" <<'PY' || fail "zip content wrong"
+import sys, zipfile
+names = zipfile.ZipFile(sys.argv[1]).namelist()
+root = sys.argv[2] + "-brand-kit/"
+assert all(n.startswith(root) for n in names) and root + "README.md" in names and root + "tokens/tokens.css" in names, names[:5]
+PY
+ok "kit-test: clean run of every applicable task → gate passed, kit.json tested, zip written"
+
+printf '\n- Links are underlined.\n' >> "$K/DESIGN.md"
+if python3 "$KIT_PY" "$K" --check >/dev/null 2>&1; then fail "build-kit --check missed a changed source"; fi
+if python3 "$KT_PY" prepare "$K" --task page-404 >/dev/null 2>&1; then fail "kit-test prepare accepted a stale kit"; fi
+python3 "$KIT_PY" "$K" --final >/dev/null 2>&1 || fail "rebuild after a source change failed"
+if python3 "$KT_PY" gate "$K" >/dev/null 2>&1; then fail "gate stayed passed after the sources changed"; fi
+jcheck "$KIT/kit.json" 'd["tested"] is False' "kit.json still marked tested after the sources changed"
+ok "a source change makes the kit stale and reopens the gate"
+
+# ---------------------------------------------------------------------------
+# 6. v1 path guard
 # ---------------------------------------------------------------------------
 
 V1_PATHS='brand/briefing|brand/questionnaire|brand/references|brand/sources|proposal/proposal|framer/notes|content/source'

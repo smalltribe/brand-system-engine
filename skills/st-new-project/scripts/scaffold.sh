@@ -104,7 +104,7 @@ DIRS=(
   02-immersion/research 02-immersion/audit/content 02-immersion/references/images 02-immersion/references/captures
   03-exploration/moodboards 03-exploration/experiments
   04-direction
-  05-system/tokens 05-system/logo 05-system/assets/photos 05-system/assets/icons 05-system/assets/motifs 05-system/assets/video 05-system/generators 05-system/exports
+  05-system/tokens 05-system/logo 05-system/assets/photos 05-system/assets/icons 05-system/assets/motifs 05-system/assets/fonts 05-system/assets/video 05-system/generators 05-system/exports
   07-handover
   protocol/log
 )
@@ -138,6 +138,8 @@ if [ "$STACK" != none ]; then
 fi
 render "$TPL/build.md"        "$WEB/build.md"
 render "$TPL/handover.md"     07-handover/handover.md
+render "$TPL/logo-usage.md"   05-system/logo/usage.md
+render "$TPL/use.md"          05-system/use.md
 render "$TPL/decisions.md"    protocol/decisions.md
 render "$TPL/log-README.md"   protocol/log/README.md
 cp "$SKILL_DIR/scripts/hatch-extract.py" 05-system/exports/hatch-extract.py

@@ -9,6 +9,10 @@ Last step of the Discovery phase, after intake and proposal. The question bank i
 
 Run inside a project folder scaffolded by `st-new-project` (project folder spec v2: `docs/folder-spec.md` in the brand-system-engine repo, `~/dev/brand-system-engine`). It needs `01-discovery/briefing.md`. Raw material lives in `01-discovery/questionnaire/`; the distilled answers in `01-discovery/questionnaire.md`.
 
+## Where it runs
+
+On the Mac, in a cloud session or in a claude.ai chat. The questionnaire stays a Notion page (or the HTML file). The scripts need a shell with the project folder; without one (plain claude.ai chat) build the Notion page directly from the question bank and say that ingesting into the project folder runs only per Remote Control on the Mac.
+
 ## Step 1 — Read the context
 
 Read `project.json` first. If it has a v1 `stages` object and no `phases` object, the folder is still v1: write nothing, tell the user to migrate it to v2 first (the "Migration from v1" table in the folder spec), and stop. `scripts/ingest-answers.py` refuses v1 folders the same way.

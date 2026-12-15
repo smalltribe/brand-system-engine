@@ -9,6 +9,10 @@ Projects come in different shapes (brand, product, website, or a mix); the accep
 
 Create the folder `~/dev/clients/<slug>` yourself when it does not exist and work from there (change into it with the directory tool when the platform has one); do not scaffold into whatever folder the session started in. Project folders are git repositories under `~/dev/clients/<slug>`, never in Google Drive or another synced folder: the script refuses those paths. Heavy media (video, photo originals) stays on the shared drive, git-ignored locally and linked from `02-immersion/sources.md`. Never scaffold into `~` or into an existing project (one with a `project.json` or `DESIGN.md`) without asking.
 
+## Where it runs
+
+On Justin's Mac, in a cloud session or in a claude.ai chat. Google Workspace: use `gws` when `/opt/homebrew/bin/gws` exists; otherwise, when `OPS_GWS_ZUGANG` is set, write it to `~/.config/gws/credentials.json` (mode 600) and use `gws`; otherwise the Drive and Gmail connectors. Notion and Figma always go through their connectors. Without a shell (plain claude.ai chat) do the Notion read, the Drive folder and the team note, and say that the scaffold, the repo and the extraction run only per Remote Control on the Mac.
+
 ## Step 0 — Read the project from Notion (before asking anything)
 
 Notion is the source of truth for the commercial side (st-ops: Call → Deal → Angebot → Projekt). Start from the Notion project page (Projects database) or search Notion for the client name, then follow its relations one level:

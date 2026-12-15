@@ -38,6 +38,7 @@ This is the contract every skill reads and writes. A client project is one git r
 │   ├── tokens/tokens.json     ◆ canonical values: W3C DTCG (colour, type, space, radius, motion)
 │   ├── tokens/                derived: tokens.css, tailwind.css (@theme)
 │   ├── logo/                  masters + exports (svg, png), usage.md
+│   ├── use.md                 which rule wins, what an agent makes alone, one-offs, steward
 │   ├── assets/                photos/, icons/, motifs/, video/ (heavy media: see Media)
 │   ├── generators/<name>/     pattern and asset tools, each with a README (inputs = tokens)
 │   ├── guide.json             derived: Manual GuideV2 (generated from tokens + DESIGN.md + assets)
@@ -52,8 +53,10 @@ This is the contract every skill reads and writes. A client project is one git r
 │   └── touchpoints/           (optional) print, social, presentation, video, one folder each
 │
 ├── 07-handover/
-│   ├── handover.md            ◆ canonical: what was delivered, when, to whom, links
-│   └── <slug>-brand-kit/      built package (see Handover)
+│   ├── handover.md            ◆ canonical: what was delivered, when, to whom, links, who approves changes
+│   ├── <slug>-brand-kit/      derived: the built kit (see Handover package); the zip next to it is git-ignored
+│   ├── kit-test.md            ◆ generated: gate status and every test run (see Kit test)
+│   └── kit-tests/             one folder per run (brief, output, trace, score, report), runs.json, tasks.json
 │
 ├── protocol/
 │   ├── log/                   one file per touchpoint (see Protocol)
@@ -69,10 +72,11 @@ This is the contract every skill reads and writes. A client project is one git r
 
 1. **Raw next to canonical.** Anything that arrives as-is (transcripts, answers, images, exports) goes into a subfolder. The distilled result goes into a canonical file at the phase root. Skills never overwrite raw material.
 2. **One writer per file.** Each canonical file has one owning skill (table below). Other skills read it and propose changes through the protocol; they don't edit it silently.
-3. **Values live once.** `tokens.json` holds the values, `DESIGN.md` holds the intent and rules and refers to token names. Everything else is derived: `tokens.css`, `guide.json`, the handover and the website theme. When a derived file disagrees with its source, regenerate the derived file; never hand-fix it.
+3. **Values live once.** `tokens.json` holds the values, `DESIGN.md` holds the intent and rules and refers to token names. Everything else is derived: `tokens.css`, `tailwind.css`, `guide.json`, the brand kit and the website theme. When a derived file disagrees with its source, regenerate the derived file; never hand-fix it.
 4. **Verbatim stays verbatim.** Client quotes are copied exactly and marked as quotes, with the source linked. Summaries never replace them.
 5. **Phases are append-only in spirit.** Earlier phases are not rewritten after their gate. A later change is a new protocol entry plus an edit, so the history stays readable.
 6. **Nothing only in chat.** Anything decided or learned in a session ends up in a canonical file or the protocol before the session ends.
+7. **Rules carry their reason.** A rule in `DESIGN.md` or `foundation.md` ends with the decision behind it, `(D-###)`. The kit prints that decision's reason under the rule, so people and agents can decide cases the rule does not cover.
 
 ## Protocol
 
@@ -174,23 +178,48 @@ The printout concatenates, in phase order, each phase's canonical files, then `d
 | `05-system/guide.json` | `system` (publish to Manual: see Guideline) | new |
 | `06-expression/website/build.md` + adapter | `website` (per stack; Framer from `st-new-project`) | split out |
 | `06-expression/product/product.md` | `product` | new |
-| `07-handover/` | `handover` | new |
+| `05-system/tokens/tokens.css`, `tailwind.css` (derived) | `handover` (`scripts/build-tokens.py`) | exists |
+| `07-handover/handover.md`, `<slug>-brand-kit/` | `handover` | exists |
+| `07-handover/kit-test.md`, `kit-tests/` | `kit-test` | exists |
 | `protocol/log/`, `raw/`, `decisions.md` | `capture` | exists |
 | `project.json`, scaffold | `st-new-project` (renamed to the engine entry skill) | exists, rework |
 
 ## Handover package: `07-handover/<slug>-brand-kit/`
 
+The client deliverable: the brand as files that the client's people and agents work from without the studio. It is built from the System phase on, not at the end, and rebuilt after every decision that changes a source.
+
 ```
-README.md             what is in the kit and how to use it (human + agent)
-DESIGN.md             copy of the project's DESIGN.md
-design.md             Manual's deterministic export (CSS vars, Tailwind @theme, DTCG, voice)
-tokens/               tokens.json, tokens.css, tailwind.css
-logo/  assets/        final exports only
-guideline.md          link to the published Manual guide (+ PDF when available)
-skill/<slug>-brand/   SKILL.md so the client's agents work on-brand
+README.md             routing: what to read first, then task → file; the rules for working from the kit
+how-to-prompt.md      how the client's team briefs an agent with the kit, with brief-template.md
+DESIGN.md             the kit as one file in the open DESIGN.md format, for tools that read it
+brand/
+  use.md              which rule wins, production vs exploration   ← 05-system/use.md
+  verbal/             positioning.md, audiences.md, voice-and-tone.md ← 02-immersion/foundation.md
+  visual/             attitude.md, color.md, typography.md, layout.md, motion.md, motifs.md,
+                      components.md, checklist.md, references.md   ← DESIGN.md (one file per ## section), distill.md
+  decisions.md        every decision with its reason               ← protocol/decisions.md
+tokens/               tokens.json, tokens.css, tailwind.css        ← 05-system/tokens/
+logo/  assets/        final files up to 5 MB, logo/usage.md        ← 05-system/logo/, assets/icons/, motifs/, fonts/
+guideline.md          link to the published Manual guide (when `links.guide` is set)
+skill/<slug>-brand/   SKILL.md plus a copy of README.md, brand/ and tokens/: the kit as a Claude skill
+kit.json              build record: status (draft | final), source hashes, lint, file hashes, tested
 ```
 
-The `handover` skill builds the kit and zips it. It is derived only and never edited by hand.
+Each `brand/visual/` file holds the rules of its topic, a `## Values` table generated from the tokens, and `## Why` with the reason of every decision a rule cites.
+
+The `handover` skill builds the kit (`scripts/build-kit.py`). It is derived only: wiped and rebuilt on every run, never edited by hand. A draft build always succeeds and reports what is open; `--final` fails on a raw colour in guidance, a token name that does not exist, a cited decision that is not registered, a missing logo, `logo/usage.md` or `05-system/use.md`, guidance that names asset files the kit does not contain, or an open `_[…]_`. The zip is written only for a final kit whose kit-test gate has passed.
+
+## Kit test: `07-handover/kit-tests/`
+
+The `kit-test` skill hands a copy of the kit to a fresh agent with no project context and one task nobody designed (task bank in the skill, plus the project's own `kit-tests/tasks.json`). The agent writes its result and a trace of every choice with the kit rule behind it, or `invented`.
+
+- `kit-test.py score` checks mechanically: nothing typed by hand that is a token, every cited source exists, no word the voice rules out.
+- The review classifies every finding (`missing-rule`, `unclear-routing`, `contradiction`, `wrong-value`, `agent-error`, `out-of-scope`) and names the source file that has to change.
+- Gaps go to `TODO.md`; the fix goes into the source, the kit is rebuilt and the task rerun. A fixed gap becomes a regression task.
+- **Gate:** every applicable task has a passing run on the current kit (identified by the hash of its sources). Any source change reopens the gate.
+- Findings that would recur in another project are appended to `skills/kit-test/references/lessons.md` and fixed in the templates or scripts.
+
+After handover the same loop runs on client questions: a question the kit did not answer is a failed test.
 
 ## Media
 

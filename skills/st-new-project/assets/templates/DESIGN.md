@@ -13,6 +13,8 @@ Last updated: {{DATE}} · The brand system for agents: intent, rules, do and don
 - **Build:** `06-expression/website/build.md` — every token below exists in the build under the same name (Color Style / Text Style in Framer, CSS variable in code).
 - Open items: see `TODO.md`. Decisions: `protocol/decisions.md`.
 
+**Rules carry their reason.** End a rule with the decision behind it, e.g. `(D-014)`. The brand kit prints that decision's reason under the rule, so an agent can decide cases the rule does not cover. This file is the source of the kit's `brand/visual/` files, one per `##` section: write every section so it reads without the rest of the project.
+
 ---
 
 ## 1. Attitude
@@ -73,6 +75,8 @@ Values (family, weight, size and line height per breakpoint, tracking) in `token
 
 ### Type rules
 
+- Fonts: _[each family: foundry and licence (web / desktop / app), where the files are (`05-system/assets/fonts/` when the licence allows passing them on, otherwise the link), fallback stack]_.
+- Mobile sizes: _[which presets shrink below `breakpoint.*`, and to which preset]_.
 - Figures that animate use tabular numerals (`tnum` on the preset).
 - Tighter tracking on display sizes, looser on small labels.
 - A label never stands alone: marker + 12 px gap in front of it, marker vertically centred on the caps.
@@ -115,7 +119,7 @@ Imagery: _[real scenes, no stock twice, no generic handshakes]_.
 
 ## 6. Components
 
-- **Primary Button** — _[fill, text preset, radius, hover]_. Buttons are always this component; new styles are variants.
+- **Primary Button** — _[fill, text preset, radius; hover, focus, pressed and disabled states]_. Buttons are always this component; new styles are variants.
 - **Header** — _[structure]_.
 - **Footer** — _[structure, one divider, column grid shared by all rows]_.
 - _[Cards, metric block, logo band, carousels …]_

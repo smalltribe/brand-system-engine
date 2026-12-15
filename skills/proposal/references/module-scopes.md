@@ -19,6 +19,7 @@ Module keys match `project.json` → `modules` (`brand` = core brand; the questi
 - ● Design principles for layout, hierarchy and composition
 - ● Compact digital brand guide
 - ● Asset package for reuse (logos, images, patterns in the relevant formats) plus an agent-ready `design.md`
+- ○ Agentic brand kit: positioning, voice, visual rules, design tokens (JSON, CSS, Tailwind) and the reasons behind them as files your team and its AI agents work from, tested with an agent before handover, incl. a walkthrough for your team
 - ○ Photography direction (style, mood, imagery)
 
 **Deliverables:** Brand direction presentation · Final brand system (logo, colours, type, elements) · Brand guide + asset package (SVG, PNG, Figma)
@@ -78,6 +79,7 @@ Module keys match `project.json` → `modules` (`brand` = core brand; the questi
 ## Optional (not commissioned)
 
 - ○ Website maintenance and support after launch
+- ○ Brand kit maintenance after launch: new guidance for questions the kit does not answer yet, token and rule changes, a re-test and a new kit version each time
 
 ## Not included: standard lines
 
