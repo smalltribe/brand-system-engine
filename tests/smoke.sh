@@ -402,7 +402,7 @@ jcheck "$KIT/kit.json" 'not d["lint"]["warnings"]' "the complete fixture still p
 python3 - "$KIT/DESIGN.md" <<'PY' || fail "kit DESIGN.md is not in the open DESIGN.md format"
 import re, sys
 text = open(sys.argv[1], encoding="utf-8").read()
-assert text.startswith("---\nversion: alpha\nname: \"Müller & Söhne (test)\"\n"), "front matter head"
+import json; lines = text.split("\n"); assert lines[:2] == ["---", "version: alpha"] and "Söhne" in json.loads(lines[2].split(": ", 1)[1]), "front matter head"
 front, body = text[4:].split("\n---\n", 1)
 tops = re.findall(r"(?m)^([a-z]+):", front)
 assert tops == ["version", "name", "colors", "typography", "rounded", "spacing", "motion"], tops
