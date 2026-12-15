@@ -25,6 +25,7 @@ The strategic foundation.
 |---|---|---|
 | downtime | outage | The client's customers say downtime (D-003) |
 | plan | optimise | Too vague |
+| Acme | ACME, AcMe | The name is written with one capital |
 
 ## Open questions
 

@@ -240,6 +240,8 @@ def score(run):
                 review["invented"].append(str(c.get("what", "")))
                 continue
             m = re.match(r"(?:kit/)?([\w./-]+\.(?:md|json|css|svg))", str(src).strip())
+            if m and m.group(1) == "BRIEF.md":
+                continue  # the task brief is a legitimate source for what the task itself asks for
             if not m or not (kit / m.group(1)).is_file():
                 found["bad-source"].append(f"choice {c.get('what', '')!r} cites {src!r}, which is not a kit file")
         review["unanswered"] = [str(m) for m in trace["missing"]]
@@ -290,7 +292,9 @@ def score(run):
     for f in [p for p in sorted(out.rglob("*")) if p.is_file() and p.name != "trace.json" and p.suffix.lower() in VISUAL_EXT | {".md", ".txt"}]:
         text = visible_text(f)
         for w in words:
-            if re.search(r"(?<!\w)" + re.escape(w) + r"(?!\w)", text, re.I):
+            # A ruled-out spelling with capitals ("SmallTribe") is matched exactly, so the right spelling passes.
+            flags = 0 if w != w.lower() else re.I
+            if re.search(r"(?<!\w)" + re.escape(w) + r"(?!\w)", text, flags):
                 found["avoided-word"].append(f"{f.relative_to(run).as_posix()}: uses “{w}”, which voice-and-tone.md rules out")
 
     mechanical = sum(len(v) for v in found.values())

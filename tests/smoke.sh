@@ -440,15 +440,16 @@ cat > "$RUN/out/index.html" <<'HTML'
 <!doctype html><html><head><link rel="stylesheet" href="../kit/tokens/tokens.css"><style>
 body { background: var(--color-paper); color: #111111; font-family: "Comic Sans", sans-serif; transition: opacity 300ms; }
 h1 { color: var(--color-brand); background: rgb(255, 0, 0); }
-</style></head><body><h1>Outage</h1><p>We optimise.</p></body></html>
+</style></head><body><h1>Outage at Acme</h1><p>We optimise.</p></body></html>
 HTML
 cat > "$RUN/out/trace.json" <<'JSON'
 { "files_read": ["brand/visual/color.md", "brand/visual/nope.md"],
-  "choices": [ { "what": "hover lift", "source": null, "invented": true }, { "what": "x", "source": "somewhere", "invented": false } ],
+  "choices": [ { "what": "hover lift", "source": null, "invented": true }, { "what": "x", "source": "somewhere", "invented": false },
+               { "what": "one action back to the start page", "source": "BRIEF.md § Task", "invented": false } ],
   "missing": ["What does a 404 sound like?"] }
 JSON
 python3 "$KT_PY" score "$RUN" >/dev/null || fail "kit-test score failed"
-jcheck "$RUN/score.json" 'all(k in d["violations"] for k in ("raw-colour", "unknown-var", "raw-font", "raw-duration", "avoided-word", "bad-source", "routing-skipped")) and len(d["violations"]["raw-colour"]) == 2 and len(d["violations"]["avoided-word"]) == 2 and d["invented"] == 1 and d["unanswered"] == 1' \
+jcheck "$RUN/score.json" 'all(k in d["violations"] for k in ("raw-colour", "unknown-var", "raw-font", "raw-duration", "avoided-word", "bad-source", "routing-skipped")) and len(d["violations"]["raw-colour"]) == 2 and len(d["violations"]["avoided-word"]) == 2 and len(d["violations"]["bad-source"]) == 2 and d["invented"] == 1 and d["unanswered"] == 1' \
   "score.json misses a violation class on the broken run"
 if python3 "$KT_PY" score "$RUN" --gate >/dev/null 2>&1; then fail "score --gate passed a broken run"; fi
 if python3 "$KT_PY" save "$RUN" "$K" --gaps 2 >/dev/null 2>&1; then fail "save accepted a run without report.md"; fi
