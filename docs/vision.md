@@ -28,6 +28,8 @@ Six phases, each ending with a client gate, then the handover. The Protocol runs
 
 ## Handover package
 
+The brand kit is the deliverable, not a by-product: it is set up when the system starts, grows with every decision, and carries the reason next to each rule. Before it leaves, a fresh agent with nothing but the kit has to build something nobody designed; what it invents is a gap that gets fixed in the source. The test for the handover is that the client can work without the studio.
+
 A zip the client can build on: documentation, the design system (tokens as W3C DTCG JSON, CSS and Tailwind), the digital brand guideline, assets, and an agent-ready `design.md`. Optionally it also includes a brand skill, so the client's own agents produce on-brand work.
 
 ## Guideline: Manual as renderer

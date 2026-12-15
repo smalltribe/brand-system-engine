@@ -1,0 +1,50 @@
+[
+  {
+    "id": "page-404",
+    "title": "A page nobody designed: the 404 page",
+    "kind": "visual",
+    "modules": [],
+    "deliverable": "index.html",
+    "brief": "Build the brand's 404 page as one self-contained HTML file: a headline, one or two lines of copy, one action back to the start page. Use the brand's layout, type, colour and motif rules. Desktop and mobile."
+  },
+  {
+    "id": "section-pricing",
+    "title": "A section nobody designed: three pricing plans",
+    "kind": "visual",
+    "modules": ["website", "product"],
+    "deliverable": "index.html",
+    "brief": "Build a pricing section as one HTML file: a section title, three plans as cards (name, price, three features, one button), the middle plan recommended. Invent neutral plan content; the brand decisions are what counts. Include hover and focus states."
+  },
+  {
+    "id": "launch-email",
+    "title": "Copy: a launch email",
+    "kind": "verbal",
+    "modules": [],
+    "deliverable": "email.md",
+    "brief": "Write an email to existing customers announcing that the new website is live and that the customer login has moved to `/login`. These two facts are all you may state about the product; do not invent features, figures or offers. Subject line, preview line, body of at most 120 words, one call to action linking to `/login`. Markdown."
+  },
+  {
+    "id": "social-post",
+    "title": "Social: an announcement post",
+    "kind": "visual",
+    "modules": [],
+    "deliverable": "index.html",
+    "brief": "Build a square social graphic (1080 × 1080) as one HTML file announcing that the brand's new website is live, plus the caption (at most 60 words) in `out/caption.md`. Logo from `kit/logo/` if there is one."
+  },
+  {
+    "id": "settings-screen",
+    "title": "Product: an account settings screen",
+    "kind": "visual",
+    "modules": ["product"],
+    "deliverable": "index.html",
+    "brief": "Build an account settings screen as one HTML file: page title, a form with four fields, a toggle, a destructive action, save and cancel. Include focus, error and disabled states."
+  },
+  {
+    "id": "slide-title",
+    "title": "Presentation: a title slide and a content slide",
+    "kind": "visual",
+    "modules": ["presentation"],
+    "deliverable": "index.html",
+    "brief": "Build two 16:9 slides as one HTML file: a title slide and a content slide with a headline, three points and one figure."
+  }
+]
