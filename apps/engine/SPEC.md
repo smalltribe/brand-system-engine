@@ -53,12 +53,15 @@ The phases, in order:
    - `questionnaire` — Inputs `modules` (default = proposal modules), `salutation`, `return_by`, `contact`, `answers` (file, .json, saved to `01-discovery/questionnaire/<slug>-answers.json`). Action `build`: `brand-questionnaire` Steps 1–4, writes `01-discovery/questionnaire/<slug>-questionnaire.html` (offered as download). Action `ingest`: Step 5 for the answers file. Output `01-discovery/questionnaire.md`. Needs the briefing.
 2. `immersion` — Immersion (gate: foundation agreed).
    - `references` — Sources & references. Inputs `figma_url`, `website_url`, `reference_urls`, `framer_url`. Action `extract`: `st-new-project` Steps 2–3 with the answers given; writes `02-immersion/sources.md`, `02-immersion/audit/content/`, `06-expression/website/content/sitemap.md`, `05-system/exports/`, `02-immersion/references/distill.md` + `references.md`, and the first draft of `DESIGN.md` and `05-system/tokens/tokens.json`. Output `02-immersion/references/distill.md`; tabs for `sources.md` and `references.md`.
-   - `foundation` — shows `02-immersion/foundation.md`. No action yet.
+   - `foundation` — Action `fill-foundation`: loads the `immersion` skill, which fills `02-immersion/foundation.md` from the folder (every line with a source marker) and runs `check-foundation.py --strict`. Output `02-immersion/foundation.md`. Needs the briefing.
 3. `exploration` — Exploration. Step `territories` shows `03-exploration/territories.md`. No action yet.
 4. `direction` — Direction. Step `directions` shows `04-direction/directions.md`. No action yet.
 5. `system` — System. Step `design` shows `DESIGN.md` with a tab for `05-system/tokens/tokens.json` (non-Markdown files render as a code block). No action; needs `DESIGN.md`.
 6. `expression` — Expression. Step `website` shows `06-expression/website/build.md` (tab: `launch.md`). Action `bootstrap` (Framer bootstrap, `st-new-project` Step 4, adapter in `06-expression/website/framer/`) runs only when `stack.website` is `framer`; for any other stack the step just shows `build.md`. Needs `DESIGN.md`.
-7. `handover` — Handover. Step `handover` shows `07-handover/handover.md`. No action yet.
+7. `handover` — Handover (gate: delivered). Step ids match the keys the skills set in `project.json`.
+   - `kit` — Brand kit. Action `build-kit`: loads the `handover` skill and builds a draft kit (no `--final`, no zip). Output `07-handover/<slug>-brand-kit/kit.json`, the build record. Needs `DESIGN.md` and `05-system/tokens/tokens.json`.
+   - `kit-test` — shows `07-handover/kit-test.md` (gate status and every run). No action: the test hands the kit to a fresh agent and runs in Claude Code (`/kit-test`).
+   - `handover` — shows `07-handover/handover.md`. No action.
 8. `protocol` (pseudo) — Protocol. Step `decisions` shows `protocol/decisions.md` and lists `protocol/log/*.md` as tabs. No status, no Approve / Skip.
 
 The UI shows every phase and step. Actions are disabled until `needs` exist. Skipping a step or a whole phase is allowed.
@@ -94,7 +97,7 @@ Errors: `{ error: "message" }` with a 4xx/5xx status.
 The UI is read-only: an overview of one project folder. All the work happens in Claude Code inside the folder.
 
 - Header: "Brand Engine" and a project picker (v1 projects are not listed).
-- Left: the seven phases with a status dot, each with the canonical files that exist; then the Protocol: decisions and log entries, newest first.
+- Left: the seven phases with a status dot, each with the canonical files that exist (Handover: the kit's `kit.json`, `kit-test.md`, `handover.md`); then the Protocol: decisions and log entries, newest first.
 - Right: the selected file, rendered as Markdown (anything else as code).
 - It reloads when the window gets focus. The last project and file are remembered per viewer.
 - The run, edit and approve endpoints stay in the API; the UI no longer uses them.
@@ -105,8 +108,10 @@ The UI is read-only: an overview of one project folder. All the work happens in 
 - `proposal`: briefing + chosen modules → `01-discovery/proposal.md`.
 - `brand-questionnaire`: questionnaire HTML and answers ingest → `01-discovery/questionnaire.md`.
 - `st-new-project`: scaffold (Step 1), extract (Steps 2–3) and Framer bootstrap (Step 4), callable with answers pre-supplied.
+- `immersion`: the folder's sources → `02-immersion/foundation.md`.
+- `handover`: draft kit → `07-handover/<slug>-brand-kit/`.
 
-Immersion research and foundation, exploration, direction, system and handover have no skill yet; their steps show the canonical file and are approved by hand.
+Immersion research, exploration, direction and system have no skill yet; their steps show the canonical file and are approved by hand. `kit-test` runs in Claude Code only.
 
 ## Out of scope for v0
 

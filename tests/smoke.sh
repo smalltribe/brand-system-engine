@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Smoke test for brand-system-engine: syntax, scaffold, questionnaire pipeline, app API, v1 path guard.
+# Smoke test for brand-system-engine: syntax, scaffold, questionnaire pipeline, app API, brand kit, foundation check, v1 path guard.
 # Needs only bash, python3, node, curl, git. Never calls Claude (a fake `claude` is put on the server's PATH).
 #
 #   bash tests/smoke.sh
@@ -94,6 +94,14 @@ jcheck "$REPO/apps/engine/stages.json" \
   '[p["id"] for p in d["phases"] if not p.get("pseudo")] == PHASES and any(p["id"] == "protocol" for p in d["phases"])' \
   "stages.json does not list the seven phases in order plus protocol"
 ok "stages.json: seven phases + protocol"
+
+jcheck "$REPO/apps/engine/stages.json" \
+  '(lambda s: [x["id"] for x in s["handover"]] == ["kit", "kit-test", "handover"] and s["handover"][0]["output"] == s["handover"][0]["actions"][0]["output"] == "07-handover/{{project.slug}}-brand-kit/kit.json" and "`handover` skill" in s["handover"][0]["actions"][0]["prompt"] and s["handover"][1]["output"] == "07-handover/kit-test.md" and [(x["output"], "`immersion` skill" in x["actions"][0]["prompt"]) for x in s["immersion"] if x["id"] == "foundation"] == [("02-immersion/foundation.md", True)])({p["id"]: p["steps"] for p in d["phases"]})' \
+  "stages.json: foundation step without the immersion action, or handover without the kit and kit-test steps"
+for f in '07-handover/{{slug}}-brand-kit/kit.json' '07-handover/kit-test.md' '02-immersion/foundation.md'; do
+  grep -qF "$f" "$REPO/apps/engine/ui/index.html" || fail "ui/index.html does not list $f"
+done
+ok "stages.json + UI: foundation (immersion), kit and kit-test steps"
 
 # ---------------------------------------------------------------------------
 # 2. Scaffold
@@ -302,6 +310,18 @@ jcheck "$TMP/body.json" 'd["schema"] == 2 and d["legacy"] is None and d["project
   "GET /api/projects/:slug: wrong shape" "$SLUG"
 ok "GET /api/projects/$SLUG"
 
+jcheck "$TMP/body.json" 'd["files"]["02-immersion/foundation.md"]["exists"] and d["files"]["02-immersion/foundation.md"]["placeholders"] > 0 and d["files"]["07-handover/" + args[0] + "-brand-kit/kit.json"]["exists"] is False and d["files"]["07-handover/kit-test.md"]["exists"] is False' \
+  "GET /api/projects/:slug: foundation, kit.json or kit-test.md not reported" "$SLUG"
+mkdir -p "$ROOT/$SLUG/07-handover/$SLUG-brand-kit"
+echo '{"status": "draft"}' > "$ROOT/$SLUG/07-handover/$SLUG-brand-kit/kit.json"
+echo '# Kit test' > "$ROOT/$SLUG/07-handover/kit-test.md"
+expect 200 GET "/api/projects/$SLUG"
+jcheck "$TMP/body.json" 'd["files"]["07-handover/" + args[0] + "-brand-kit/kit.json"]["exists"] and d["files"]["07-handover/kit-test.md"]["exists"]' \
+  "GET /api/projects/:slug: an existing kit.json or kit-test.md is not reported" "$SLUG"
+expect 400 POST "/api/projects/$SLUG/run" '{"step": "kit", "action": "build-kit", "inputs": {}}'
+jcheck "$TMP/body.json" '"tokens.json" in d["error"]' "kit run rejection is not about the missing tokens.json"
+ok "foundation, kit.json (path with the slug) and kit-test.md reported; kit build without tokens.json → 400"
+
 expect 200 PATCH "/api/projects/$SLUG" '{"phases": {"discovery": {"steps": {"intake": "review"}}}}'
 jcheck "$PJ" 'd["phases"]["discovery"]["steps"]["intake"] == "review" and "updated" in d' "PATCH step status not in project.json"
 ok "PATCH step status → written to project.json"
@@ -384,6 +404,8 @@ grep -q -- '| `color.accent` | `--color-accent` | #FF5A1F |' "$KIT/brand/visual/
 grep -q 'D-001.*Why: As a fill it drowned the figures' "$KIT/brand/visual/color.md" || fail "color.md lacks the reason of the cited decision"
 grep -q 'motion.ease-out' "$KIT/brand/visual/motion.md" || fail "### Motion was not split out into motion.md"
 if grep -q 'motion.ease-out' "$KIT/brand/visual/layout.md"; then fail "### Motion is still in layout.md"; fi
+grep -q 'plant managers in mid-sized factories$' "$KIT/brand/verbal/positioning.md" || fail "positioning.md lost the positioning line"
+if grep -rq -- '<!-- src' "$KIT"; then fail "foundation source markers leaked into the kit"; fi
 if grep -q 'Open questions' "$KIT/brand/verbal/positioning.md" "$KIT/brand/verbal/voice-and-tone.md"; then fail "foundation's open questions leaked into the kit"; fi
 grep -q 'assets/motifs/' "$KIT/brand/visual/motifs.md" || fail "project path not rewritten to its kit path"
 if grep -rnE '`(0[1-7]-[a-z]+|protocol)/' "$KIT/brand" "$KIT/README.md" >/dev/null; then fail "kit guidance still points at project paths"; fi
@@ -510,7 +532,63 @@ jcheck "$KIT/kit.json" 'd["tested"] is False' "kit.json still marked tested afte
 ok "a source change makes the kit stale and reopens the gate"
 
 # ---------------------------------------------------------------------------
-# 6. v1 path guard
+# 6. Foundation check (immersion)
+# ---------------------------------------------------------------------------
+
+CF_PY="$REPO/skills/immersion/scripts/check-foundation.py"
+FFIX="$REPO/tests/fixtures/foundation"
+# cf DIR EXPR MESSAGE: the JSON report of DIR has to satisfy EXPR (over d["total"] as t and d).
+cf() {
+  python3 "$CF_PY" "$1" --json > "$TMP/cf.json" || true
+  jcheck "$TMP/cf.json" "(lambda t: $2)(d['total'])" "$3"
+}
+# cf_case NAME PYTHON-EDIT: a copy of the fixture whose foundation text `s` is rewritten by the edit.
+cf_case() {
+  rm -rf "$TMP/cf-$1"; cp -R "$FFIX" "$TMP/cf-$1"
+  python3 - "$TMP/cf-$1/02-immersion/foundation.md" "$2" <<'PY'
+import pathlib, sys
+p = pathlib.Path(sys.argv[1]); s = p.read_text(encoding="utf-8")
+before = s
+exec(sys.argv[2])
+assert s != before, "edit changed nothing"
+p.write_text(s, encoding="utf-8")
+PY
+}
+
+SCAF="$TMP/scaffold-webflow/Müller & Söhne (test)"
+python3 "$CF_PY" "$SCAF" --strict >/dev/null || fail "check-foundation fails on the scaffolded template"
+cf "$SCAF" 't["lines"] == 0 and t["open"] == 21 and not d["malformed"] and all(s["status"] == "open" for s in d["sections"])' \
+  "check-foundation: the template is not seven open sections with 21 placeholders"
+python3 "$CF_PY" "$FFIX" --strict >/dev/null || fail "check-foundation --strict fails on the traced fixture"
+python3 "$CF_PY" "$FFIX/02-immersion/foundation.md" | grep -q '^Vocabulary  *filled ' || fail "check-foundation: file argument or the text report is wrong"
+cf "$FFIX" 't == {"lines": 8, "open": 12, "untraced": 0, "unresolved": 0, "quotes": 0} and [s["status"] for s in d["sections"]] == ["partial", "partial", "open", "partial", "filled", "open", "partial"]' \
+  "check-foundation: fixture totals or section statuses wrong"
+
+cf_case untraced 's = s.replace("- _[value —", "- Reliability: plans hold\n- _[value —")'
+python3 "$CF_PY" "$TMP/cf-untraced" >/dev/null || fail "check-foundation exits non-zero on an untraced line without --strict"
+if python3 "$CF_PY" "$TMP/cf-untraced" --strict >/dev/null; then fail "check-foundation --strict accepted an untraced line"; fi
+cf "$TMP/cf-untraced" 't["untraced"] == 1 and "Reliability" in d["untraced"][0] and not d["malformed"]' "check-foundation: untraced line not reported"
+
+cf_case unresolved 's = s.replace("01-discovery/briefing.md § Audience", "01-discovery/nope.md").replace("(D-003)", "(D-099)")'
+python3 "$CF_PY" "$TMP/cf-unresolved" >/dev/null || fail "check-foundation exits non-zero on an unresolved marker without --strict"
+cf "$TMP/cf-unresolved" 't["unresolved"] == 2 and not d["malformed"]' "check-foundation: missing source file or unregistered decision not reported"
+
+cf_case quote 's = s.replace("a startup pitch", "a late-night infomercial")'
+cf "$TMP/cf-quote" 't["quotes"] == 1 and t["untraced"] == 0' "check-foundation: a quote that is not in its source is not reported"
+
+cf_case section 's = s.replace("## Values\n", "")'
+if python3 "$CF_PY" "$TMP/cf-section" >/dev/null; then fail "check-foundation accepted a foundation without ## Values"; fi
+cf_case label 's = s.replace("- **Unlike:** _[alternatives, named]_\n", "")'
+if python3 "$CF_PY" "$TMP/cf-label" >/dev/null; then fail "check-foundation accepted a foundation without the Unlike line"; fi
+cf_case column 's = s.replace("| downtime | outage |", "| downtime | outage (D-003) |")'
+if python3 "$CF_PY" "$TMP/cf-column" >/dev/null; then fail "check-foundation accepted a marker in the Not column"; fi
+cf_case marker 's = s.replace("<!-- src: 02-immersion/audit/content/home.md -->", "<!-- src: -->", 1)'
+if python3 "$CF_PY" "$TMP/cf-marker" >/dev/null; then fail "check-foundation accepted an empty source marker"; fi
+if python3 "$CF_PY" "$TMP/no-such-project" >/dev/null; then fail "check-foundation accepted a missing foundation"; fi
+ok "check-foundation: template, traced fixture, untraced line, unresolved marker, wrong quote; malformed structure (section, label, column, marker, file) → exit 1"
+
+# ---------------------------------------------------------------------------
+# 7. v1 path guard
 # ---------------------------------------------------------------------------
 
 V1_PATHS='brand/briefing|brand/questionnaire|brand/references|brand/sources|proposal/proposal|framer/notes|content/source'

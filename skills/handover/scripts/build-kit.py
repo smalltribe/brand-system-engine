@@ -58,6 +58,7 @@ TOPICS = [
 ]
 VOICE_WORDS = ("voice", "tone", "vocabulary", "approved", "messaging", "wording")
 DROP_FOUNDATION = ("open question",)
+SRC_MARKER = re.compile(r"[ \t]*<!--\s*src:.*?-->")  # foundation.md source markers (immersion skill): internal paths
 
 # Project paths that have a home in the kit.
 REWRITE = [
@@ -251,7 +252,7 @@ def build(project, final=False):
     foundation = project / "02-immersion/foundation.md"
     verbal = {"brand/verbal/positioning.md": [], "brand/verbal/voice-and-tone.md": []}
     if foundation.is_file():
-        for title, body, _ in split_sections(foundation.read_text(encoding="utf-8")):
+        for title, body, _ in split_sections(SRC_MARKER.sub("", foundation.read_text(encoding="utf-8"))):
             if title is None or any(w in title.lower() for w in DROP_FOUNDATION) or not trim(body):
                 continue
             target = "brand/verbal/voice-and-tone.md" if any(w in title.lower() for w in VOICE_WORDS) else "brand/verbal/positioning.md"
